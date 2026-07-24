@@ -21,7 +21,7 @@
 
 ---
 
-# **A result should not become stale merely because time passed.**
+### **A result should not become stale merely because time passed.**
 
 Structural Validity Receipt (SVR) is a bounded structural architecture for determining whether an established result still survives the changes that actually matter to it.
 
@@ -37,7 +37,7 @@ It separates four questions that are often mixed together:
 
 The central distinction is:
 
-# **Structural age tells how much relevant accepted change occurred. Structural validity tells whether the established result survived that change.**
+### **Structural age tells how much relevant accepted change occurred. Structural validity tells whether the established result survived that change.**
 
 This allows a result to be:
 
@@ -77,7 +77,7 @@ Structural Validity Receipt is developed within the **Shunyaya Framework**.
 
 Its practical adoption principle is:
 
-# **Adopt on one side. Verify on the other. Integrate only when useful.**
+### **Adopt on one side. Verify on the other. Integrate only when useful.**
 
 ---
 
@@ -262,7 +262,7 @@ and:
 
 The current v0.3.0 reference result is:
 
-# **Supplier B is the lowest-cost eligible supplier.**
+### **Supplier B is the lowest-cost eligible supplier.**
 
 The declared dependency closure contains exactly:
 
@@ -1085,8 +1085,8 @@ Future development may explore:
 - larger conformance and hostile corpora;
 - additional independent implementations;
 - selective dependency disclosure;
-- composition with explicit chronological expiry rules.
-- closure assurance and bounded missing-dependency challenge mechanisms;
+- composition with explicit chronological expiry rules;
+- closure assurance and bounded missing-dependency challenge mechanisms.
 
 Any expansion should preserve the central law:
 
@@ -1211,8 +1211,8 @@ This repository does not claim recognition as a formal technical standard, secur
 
 # **Final Principle**
 
-## **Structural age tells how much relevant accepted change occurred. Structural validity tells whether the established result survived that change.**
+### **Structural age tells how much relevant accepted change occurred. Structural validity tells whether the established result survived that change.**
 
 For adoption:
 
-## **Adopt on one side. Verify on the other. Integrate only when useful.**
+### **Adopt on one side. Verify on the other. Integrate only when useful.**
