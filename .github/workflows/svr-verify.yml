@@ -1,0 +1,703 @@
+name: Structural Validity Receipt Verify
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.10"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          package-manager-cache: false
+
+      - name: Verify frozen v0.3.0 technical surface
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python <<'PY'
+          from pathlib import Path
+          import hashlib
+          import re
+          import sys
+
+          pins = {
+              "bridge/Structural_Validity_Receipt_Bridge_v0_3_0.py":
+                  "9ed926d399cc068ec93a8d497bc631c347ac5e0e5fccb09b81091ae5123d6331",
+
+              "corpus/conforming/SVR_Corpus_C01_01_Current_Baseline_v0_3_0.json":
+                  "25d94b95326c47ed5e8ac40e4623c9a1bae05b6b2da4761d07abc2fa89cdffba",
+
+              "corpus/conforming/SVR_Corpus_C02_02_Current_After_Relevant_Change_v0_3_0.json":
+                  "9bb591861465e653ca4c16b76aa85c7f667a3060224be97c076d2e54b51c0a95",
+
+              "corpus/conforming/SVR_Corpus_C03_03_Stale_After_Invalidating_Change_v0_3_0.json":
+                  "faaa05755cca771b0de85a09fad5191b8e55130af48249eddd86921506748bad",
+
+              "corpus/conforming/SVR_Corpus_C04_04_Conflict_v0_3_0.json":
+                  "6b8e0e51b50cc652c2ae94e7ad80f292485b506f39bc06aa78c33d59c349b255",
+
+              "corpus/conforming/SVR_Corpus_C05_05_Incomplete_v0_3_0.json":
+                  "07ceb8fe4d44cffd47342be9e0bc78254d9b13cb1d1722f23a4314143a49ae22",
+
+              "corpus/hostile/SVR_Corpus_H01_Claim_Text_Tamper_v0_3_0.json":
+                  "5312b23f59cb3ddb47ba1b15c008ea4652b0014df25bf6a1ea4a138462e119ae",
+
+              "corpus/hostile/SVR_Corpus_H02_Profile_Rule_Tamper_v0_3_0.json":
+                  "3a2914b924185c3896cf53e2daa886e2b75b67b8318e4b877ff5ddf5b6a39f51",
+
+              "corpus/hostile/SVR_Corpus_H03_Baseline_State_Tamper_v0_3_0.json":
+                  "d3b2e4665848b1a5e5fe5326052b543ffe3244eda791ed2a0c7ad2ec53778e93",
+
+              "corpus/hostile/SVR_Corpus_H04_Current_State_Tamper_v0_3_0.json":
+                  "ff9919572ce57868a2cb1688ed87f6bd27daf5e943dbe4f22611f447c3a926ed",
+
+              "corpus/hostile/SVR_Corpus_H05_Structural_Age_Mismatch_v0_3_0.json":
+                  "630d5d1b265aadecb6c056502386349bea147bdfbb9169665fe899ba812b28a2",
+
+              "corpus/hostile/SVR_Corpus_H06_Validity_State_Mismatch_v0_3_0.json":
+                  "ebeafa4297c1afb32666ee171fb6355299e48413445cc8a4e7ffab113e12d934",
+
+              "corpus/hostile/SVR_Corpus_H07_Receipt_Identity_Tamper_v0_3_0.json":
+                  "3d9f9aae1a02e6aa6666e0506cb9edc9fd1c13c3e6328f02be82de3448c6d604",
+
+              "corpus/hostile/SVR_Corpus_H08_Bundle_Identity_Tamper_v0_3_0.json":
+                  "94dbd48a0d09fd4271f564deb8b42402ba1a364669f16e3fc910874ca640fbac",
+
+              "corpus/hostile/SVR_Corpus_H09_Transition_Classification_Contradiction_v0_3_0.json":
+                  "f98430d90270a031293be35d4042e0117857cdf5b36563403aa4eda8988c87a1",
+
+              "corpus/hostile/SVR_Corpus_H10_Duplicate_Advances_Progression_v0_3_0.json":
+                  "9bc3e047e1975833a4a4c5d599b452ff6aa6db1c71c2cff122ec0899b28eeb6c",
+
+              "corpus/hostile/SVR_Corpus_H11_Conflict_Forced_As_Accepted_v0_3_0.json":
+                  "6afe19883a69a1ced265bb3b22cc72ee01b797a6c2cf79b69b8ca7464af06543",
+
+              "corpus/hostile/SVR_Corpus_H12_Incomplete_Forced_Current_v0_3_0.json":
+                  "557a967116b6855cf9b3d588e6d76b828db030fc86883354f79e84bb4de88f12",
+
+              "corpus/SVR_Conformance_Corpus_Guide_v0_3_0.txt":
+                  "f38e53ef77cd47d15a13ccfac69bd25de0b52eb7e86f4a32ef02d60494e30890",
+
+              "corpus/SVR_Conformance_Corpus_Manifest_v0_3_0.json":
+                  "4355d8b5527ec14a5368be253ba1f1f59066f81b8c13ff79cc086433186f0d6d",
+
+              "demo/Structural_Validity_Receipt_Reference_Demo_v0_3_0.html":
+                  "26523e352aec3eca2b6aabb4f92eb4cd42b29c6b11f39023019680664d9b2484",
+
+              "evidence/SVR_Evidence_Manifest_v0_3_0.json":
+                  "6bfb8fb17e5897cc75e695922f5905df3fb3631b656234c11e99f80a1b9650e5",
+
+              "evidence/SVR_Verification_Evidence_v0_3_0.json":
+                  "dd8c301cb54e118771baf6aebccec04222a5d8d14ba2c96e20c9ab6d662e4de6",
+
+              "evidence/SVR_Verification_Summary_v0_3_0.txt":
+                  "78797bcb4ce2df341ccfefadf4d74952e7aa32af4f96361d358010369c778df3",
+
+              "examples/SVR_Example_01_Current_Baseline_v0_3_0.json":
+                  "25d94b95326c47ed5e8ac40e4623c9a1bae05b6b2da4761d07abc2fa89cdffba",
+
+              "examples/SVR_Example_02_Current_After_Relevant_Change_v0_3_0.json":
+                  "9bb591861465e653ca4c16b76aa85c7f667a3060224be97c076d2e54b51c0a95",
+
+              "examples/SVR_Example_03_Stale_After_Invalidating_Change_v0_3_0.json":
+                  "faaa05755cca771b0de85a09fad5191b8e55130af48249eddd86921506748bad",
+
+              "examples/SVR_Example_04_Conflict_v0_3_0.json":
+                  "6b8e0e51b50cc652c2ae94e7ad80f292485b506f39bc06aa78c33d59c349b255",
+
+              "examples/SVR_Example_05_Incomplete_v0_3_0.json":
+                  "07ceb8fe4d44cffd47342be9e0bc78254d9b13cb1d1722f23a4314143a49ae22",
+
+              "examples/SVR_Reference_Examples_Manifest_v0_3_0.json":
+                  "e89c410376b29aff0f1ae6d2bf85865b8b583ac40a5942f0b1c3205843746b76",
+
+              "profiles/SVR_Supplier_Selection_Validity_Profile_v0_3_0.json":
+                  "0315236c1fa6e994c890b7442af0b4161c06d8ffb362b13b155c6891e955a96e",
+
+              "profiles/SVR_Validity_Profile_Manifest_v0_3_0.json":
+                  "c11fa2aa6bd24d1832dc44905d234cbc72d44e0a57996c7e12a0187eca2441f1",
+
+              "schemas/SVR_Claim_Schema_v0_3_0.json":
+                  "5cc15d9eb4fd649287556d1bfea95493bd68df1f203538616a2cdfac37bed175",
+
+              "schemas/SVR_Dependency_State_Schema_v0_3_0.json":
+                  "02e041e75c8d266ba489af3d5b459d935828dd4f32f915172f4cec844544ed65",
+
+              "schemas/SVR_Transition_Schema_v0_3_0.json":
+                  "462a346d5091bf6e2667597b1f13bae5e66e564a45617469cafeed66058018f6",
+
+              "schemas/SVR_Validity_Profile_Manifest_Schema_v0_3_0.json":
+                  "393c66e8f5b61835287a7ca87296abb018fb1e8d18bd53f5228cc10e203c9b57",
+
+              "schemas/SVR_Validity_Profile_Schema_v0_3_0.json":
+                  "9ed617890c35e70a73eb57806536922da5e64641416530dcc839f6c19af4864e",
+
+              "schemas/SVR_Validity_Receipt_Schema_v0_3_0.json":
+                  "5d8b0972f49534b3380f55cd5ec73e2df0be6d7ccb82e8d4425bbfdf8bb82642",
+
+              "schemas/SVR_Verification_Bundle_Schema_v0_3_0.json":
+                  "43b374e6a07294be391c32737acbbee58a41d02058cf577264c0f69ae03d77b2",
+
+              "verify/Structural_Validity_Receipt_Standalone_Verifier_v0_3_0.html":
+                  "ad7d162354ec802d1a4f192c3f43901ef4588e879cffa9a63a60e669411e396d",
+
+              "verify/Structural_Validity_Receipt_Verifier_v0_3_0.py":
+                  "c74d135939e646f371c7941d907724db4351c70af8242fc981863e13d6071131",
+          }
+
+          manifest_path = Path("SHA256SUMS.txt")
+
+          if not manifest_path.is_file():
+              print("FAIL: SHA256SUMS.txt is missing.")
+              sys.exit(1)
+
+          manifest = {}
+
+          for raw_line in manifest_path.read_text(
+              encoding="utf-8-sig"
+          ).splitlines():
+
+              line = raw_line.strip()
+
+              if not line:
+                  continue
+
+              parts = line.split(maxsplit=1)
+
+              if len(parts) != 2:
+                  print(
+                      f"FAIL: Invalid SHA256SUMS.txt line: "
+                      f"{raw_line!r}"
+                  )
+                  sys.exit(1)
+
+              digest, relative_path = parts
+              digest = digest.lower()
+              relative_path = relative_path.strip()
+
+              if not re.fullmatch(r"[0-9a-f]{64}", digest):
+                  print(
+                      f"FAIL: Invalid SHA-256 digest for "
+                      f"{relative_path}."
+                  )
+                  sys.exit(1)
+
+              if relative_path in manifest:
+                  print(
+                      f"FAIL: Duplicate checksum entry: "
+                      f"{relative_path}"
+                  )
+                  sys.exit(1)
+
+              manifest[relative_path] = digest
+
+          if manifest != pins:
+              print(
+                  "FAIL: SHA256SUMS.txt does not match "
+                  "the frozen SVR v0.3.0 checkpoint."
+              )
+              sys.exit(1)
+
+          if len(manifest) != 41:
+              print(
+                  f"FAIL: Expected 41 frozen files, "
+                  f"found {len(manifest)}."
+              )
+              sys.exit(1)
+
+          for relative_path, expected in pins.items():
+              path = Path(relative_path)
+
+              if not path.is_file():
+                  print(
+                      f"FAIL: Missing frozen artifact: "
+                      f"{relative_path}"
+                  )
+                  sys.exit(1)
+
+              actual = hashlib.sha256(
+                  path.read_bytes()
+              ).hexdigest()
+
+              if actual != expected:
+                  print(
+                      f"FAIL: SHA-256 mismatch: "
+                      f"{relative_path}"
+                  )
+                  print(f"EXPECTED: {expected}")
+                  print(f"ACTUAL:   {actual}")
+                  sys.exit(1)
+
+              print(
+                  f"PASS: {relative_path}"
+              )
+
+          print("")
+          print(
+              "FROZEN TECHNICAL SURFACE: "
+              "41/41 PASS"
+          )
+          PY
+
+      - name: Validate published JSON artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python <<'PY'
+          from pathlib import Path
+          import json
+          import sys
+
+          roots = [
+              Path("corpus"),
+              Path("evidence"),
+              Path("examples"),
+              Path("profiles"),
+              Path("schemas"),
+          ]
+
+          files = []
+
+          for root in roots:
+              files.extend(
+                  root.rglob("*.json")
+              )
+
+          files = sorted(set(files))
+
+          if not files:
+              print(
+                  "FAIL: No published JSON artifacts found."
+              )
+              sys.exit(1)
+
+          def reject_duplicate_keys(pairs):
+              obj = {}
+
+              for key, value in pairs:
+                  if key in obj:
+                      raise ValueError(
+                          f"Duplicate decoded object key: "
+                          f"{key!r}"
+                      )
+
+                  obj[key] = value
+
+              return obj
+
+          failed = False
+
+          for path in files:
+              try:
+                  json.loads(
+                      path.read_text(
+                          encoding="utf-8-sig"
+                      ),
+                      object_pairs_hook=reject_duplicate_keys,
+                  )
+
+                  print(
+                      f"PASS: {path.as_posix()}"
+                  )
+
+              except Exception as error:
+                  print(
+                      f"FAIL: {path.as_posix()}"
+                  )
+                  print(error)
+                  failed = True
+
+          if failed:
+              sys.exit(1)
+
+          print("")
+          print(
+              f"PUBLISHED JSON: "
+              f"{len(files)}/{len(files)} PASS"
+          )
+          PY
+
+      - name: Verify Python syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python -m py_compile \
+            bridge/Structural_Validity_Receipt_Bridge_v0_3_0.py \
+            verify/Structural_Validity_Receipt_Verifier_v0_3_0.py
+
+          echo "PYTHON SYNTAX: PASS"
+
+      - name: Run SVR verifier self-test
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          RESULT="$RUNNER_TEMP/svr-self-test.txt"
+
+          python \
+            verify/Structural_Validity_Receipt_Verifier_v0_3_0.py \
+            --self-test \
+            | tee "$RESULT"
+
+          grep -Fq \
+            "Checks: 22/22 PASS" \
+            "$RESULT"
+
+          echo ""
+          echo "VERIFIER SELF-TEST: 22/22 PASS"
+
+      - name: Verify SVR reference examples
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          RESULT="$RUNNER_TEMP/svr-examples.txt"
+
+          python \
+            verify/Structural_Validity_Receipt_Verifier_v0_3_0.py \
+            --examples-dir examples \
+            | tee "$RESULT"
+
+          grep -Fq \
+            "Bundles: 5/5 PASS" \
+            "$RESULT"
+
+          echo ""
+          echo "REFERENCE EXAMPLES: 5/5 PASS"
+
+      - name: Verify SVR conformance corpus
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          RESULT="$RUNNER_TEMP/svr-corpus.txt"
+
+          python \
+            verify/Structural_Validity_Receipt_Verifier_v0_3_0.py \
+            --corpus corpus \
+            | tee "$RESULT"
+
+          grep -Fq \
+            "Corpus checks: 100/100 PASS" \
+            "$RESULT"
+
+          grep -Fq \
+            "Conforming: 5/5 PASS" \
+            "$RESULT"
+
+          grep -Fq \
+            "Hostile: 12/12 FAIL as expected" \
+            "$RESULT"
+
+          grep -Fq \
+            "Unexpected acceptance: 0" \
+            "$RESULT"
+
+          echo ""
+          echo "CORPUS: 100/100 PASS"
+          echo "CONFORMING: 5/5 PASS"
+          echo "HOSTILE: 12/12 FAIL AS EXPECTED"
+          echo "UNEXPECTED ACCEPTANCE: 0"
+
+      - name: Run SVR bridge self-test
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          RESULT="$RUNNER_TEMP/svr-bridge.txt"
+
+          python \
+            bridge/Structural_Validity_Receipt_Bridge_v0_3_0.py \
+            --self-test \
+            | tee "$RESULT"
+
+          grep -Fq \
+            "Checks: 28/28 PASS" \
+            "$RESULT"
+
+          echo ""
+          echo "BRIDGE SELF-TEST: 28/28 PASS"
+
+      - name: Install Playwright Chromium
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          npm install \
+            --no-save \
+            --package-lock=false \
+            playwright@1.61.1
+
+          npx playwright install \
+            --with-deps \
+            chromium
+
+      - name: Run SVR browser verification
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          node <<'NODE'
+          const path = require("path");
+          const {
+            pathToFileURL
+          } = require("url");
+          const {
+            chromium
+          } = require("playwright");
+
+          async function openPage(
+            browser,
+            relativePath,
+            readyExpression
+          ) {
+            const pageErrors = [];
+
+            const page =
+              await browser.newPage({
+                viewport: {
+                  width: 1600,
+                  height: 1200,
+                },
+              });
+
+            page.on(
+              "pageerror",
+              (error) => {
+                pageErrors.push(
+                  error.message
+                );
+
+                console.error(
+                  "PAGE ERROR:",
+                  error.message
+                );
+              }
+            );
+
+            const fileUrl =
+              pathToFileURL(
+                path.resolve(
+                  relativePath
+                )
+              ).href;
+
+            await page.goto(
+              fileUrl,
+              {
+                waitUntil: "load",
+              }
+            );
+
+            await page.waitForFunction(
+              readyExpression,
+              null,
+              {
+                timeout: 30000,
+              }
+            );
+
+            return {
+              page,
+              pageErrors,
+            };
+          }
+
+          (async () => {
+            const browser =
+              await chromium.launch({
+                headless: true,
+              });
+
+            let failed = false;
+
+            try {
+              const demoSession =
+                await openPage(
+                  browser,
+                  "demo/Structural_Validity_Receipt_Reference_Demo_v0_3_0.html",
+                  () =>
+                    typeof globalThis.SVR_AUDIT ===
+                      "object" &&
+                    typeof globalThis
+                      .SVR_AUDIT
+                      .runAll ===
+                      "function"
+                );
+
+              const demoReport =
+                await demoSession
+                  .page
+                  .evaluate(
+                    async () =>
+                      await globalThis
+                        .SVR_AUDIT
+                        .runAll()
+                  );
+
+              const demoPass =
+                demoReport &&
+                demoReport.profile ===
+                  "SVR-AUDIT-1-D02" &&
+                demoReport.version ===
+                  "0.3.0" &&
+                demoReport.mode ===
+                  "FULL" &&
+                demoReport.passed ===
+                  156 &&
+                demoReport.total ===
+                  156;
+
+              console.log("");
+              console.log(
+                demoPass
+                  ? "PASS: Reference browser audit"
+                  : "FAIL: Reference browser audit"
+              );
+
+              console.log(
+                `REFERENCE BROWSER AUDIT: ` +
+                `${demoReport?.passed}/` +
+                `${demoReport?.total}`
+              );
+
+              if (
+                !demoPass ||
+                demoSession
+                  .pageErrors
+                  .length > 0
+              ) {
+                failed = true;
+              }
+
+              await demoSession
+                .page
+                .close();
+
+              const verifierSession =
+                await openPage(
+                  browser,
+                  "verify/Structural_Validity_Receipt_Standalone_Verifier_v0_3_0.html",
+                  () =>
+                    typeof globalThis
+                      .SVR_VERIFY_AUDIT ===
+                      "object" &&
+                    typeof globalThis
+                      .SVR_VERIFY_AUDIT
+                      .runAll ===
+                      "function"
+                );
+
+              const verifierReport =
+                await verifierSession
+                  .page
+                  .evaluate(
+                    async () =>
+                      await globalThis
+                        .SVR_VERIFY_AUDIT
+                        .runAll()
+                  );
+
+              const verifierPass =
+                verifierReport &&
+                verifierReport.profile ===
+                  "SVR-VERIFICATION-RESULT-1-D01" &&
+                verifierReport
+                  .verifier_version ===
+                  "0.3.0" &&
+                verifierReport.mode ===
+                  "SELF_TEST" &&
+                verifierReport
+                  .verification_status ===
+                  "PASS" &&
+                verifierReport.passed ===
+                  14 &&
+                verifierReport.total ===
+                  14;
+
+              console.log("");
+              console.log(
+                verifierPass
+                  ? "PASS: Standalone browser verifier audit"
+                  : "FAIL: Standalone browser verifier audit"
+              );
+
+              console.log(
+                `STANDALONE BROWSER AUDIT: ` +
+                `${verifierReport?.passed}/` +
+                `${verifierReport?.total} ` +
+                `${verifierReport?.verification_status}`
+              );
+
+              if (
+                !verifierPass ||
+                verifierSession
+                  .pageErrors
+                  .length > 0
+              ) {
+                failed = true;
+              }
+
+              await verifierSession
+                .page
+                .close();
+
+              if (failed) {
+                console.error("");
+                console.error(
+                  "Structural Validity Receipt "
+                  + "browser verification failed."
+                );
+
+                process.exitCode = 1;
+              } else {
+                console.log("");
+                console.log(
+                  "REFERENCE BROWSER AUDIT: "
+                  + "156/156 PASS"
+                );
+
+                console.log(
+                  "STANDALONE BROWSER AUDIT: "
+                  + "14/14 PASS"
+                );
+
+                console.log("");
+                console.log(
+                  "Structural Validity Receipt "
+                  + "verification passed."
+                );
+              }
+            } finally {
+              await browser.close();
+            }
+          })().catch(
+            (error) => {
+              console.error(error);
+              process.exit(1);
+            }
+          );
+          NODE
