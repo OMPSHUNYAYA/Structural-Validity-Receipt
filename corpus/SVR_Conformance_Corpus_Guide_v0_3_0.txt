@@ -1,0 +1,16 @@
+Structural Validity Receipt Conformance Corpus v0.3.0
+
+Corpus profile: SVR-CORPUS-1-D01
+
+Contents
+- conforming/: 5 bundles expected to verify PASS
+- hostile/: 12 bundles expected to verify FAIL
+- SVR_Conformance_Corpus_Manifest_v0_3_0.json: vector identities and expected outcomes
+
+Verification expectation
+- conforming PASS: 5/5
+- hostile FAIL: 12/12
+- unexpected acceptance: 0
+
+The corpus is bounded to the v0.3.0 supplier-selection validity profile.
+It tests verification boundaries and does not confer execution authority.

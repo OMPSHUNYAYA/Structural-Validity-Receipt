@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:shunyaya:svr:schema:validity-profile:1-d01",
+  "title": "Structural Validity Receipt Validity Profile Schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "profile_code",
+    "name",
+    "question",
+    "established_result",
+    "dependency_closure",
+    "validity_invariant",
+    "transition_rules",
+    "result_states",
+    "resolution_rules",
+    "witness_rules",
+    "authority_boundary",
+    "limitations",
+    "validity_profile_id",
+    "identity_rule"
+  ],
+  "properties": {
+    "schema": {
+      "const": "SVR-VALIDITY-PROFILE-1-D01"
+    },
+    "version": {
+      "const": "0.3.0"
+    },
+    "profile_code": {
+      "const": "SVR-PROFILE-1-D01"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "question": {
+      "type": "string",
+      "minLength": 1
+    },
+    "established_result": {
+      "type": "string",
+      "minLength": 1
+    },
+    "dependency_closure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required_dependencies",
+        "required_dependency_count",
+        "closure_rule"
+      ],
+      "properties": {
+        "required_dependencies": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required_dependency_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "closure_rule": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "validity_invariant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "subject_supplier",
+        "rule",
+        "tie_policy"
+      ],
+      "properties": {
+        "type": {
+          "const": "LOWEST_COST_ELIGIBLE_SUPPLIER"
+        },
+        "subject_supplier": {
+          "const": "supplier_B"
+        },
+        "rule": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tie_policy": {
+          "const": "CURRENT_IF_NO_ELIGIBLE_SUPPLIER_HAS_STRICTLY_LOWER_PRICE"
+        }
+      }
+    },
+    "transition_rules": {
+      "type": "object",
+      "minProperties": 1
+    },
+    "result_states": {
+      "type": "array",
+      "uniqueItems": true,
+      "contains": {
+        "const": "CURRENT"
+      },
+      "items": {
+        "enum": [
+          "CURRENT",
+          "STALE",
+          "INCOMPLETE",
+          "CONFLICT",
+          "UNSUPPORTED"
+        ]
+      }
+    },
+    "resolution_rules": {
+      "type": "object",
+      "minProperties": 1
+    },
+    "witness_rules": {
+      "type": "object",
+      "minProperties": 1
+    },
+    "authority_boundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "execution_authority",
+        "claims"
+      ],
+      "properties": {
+        "execution_authority": {
+          "const": "NONE"
+        },
+        "claims": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "validity_profile_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "identity_rule": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

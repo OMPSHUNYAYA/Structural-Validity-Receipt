@@ -1,0 +1,132 @@
+STRUCTURAL VALIDITY RECEIPT LICENSE v1.0
+
+1. Scope
+
+This license applies to the Structural Validity Receipt materials distributed with
+this repository unless a specific file or directory states otherwise.
+
+The covered materials are divided into:
+
+- reference implementation and verification artifacts; and
+- documentation and architecture materials.
+
+2. Reference Implementation and Verification Artifacts
+
+The reference implementation and verification artifacts include, where present,
+the browser demonstration, standalone and separate verification tooling, bridge
+tooling, conformance and hostile-input corpora, machine-readable profiles,
+schemas, examples, evidence files, and other implementation or verification
+files.
+
+Permission is granted, without a license fee, to use, copy, modify, test, study,
+and redistribute these materials for lawful purposes, including commercial and
+non-commercial use, subject to the terms of this license.
+
+A substantial redistribution of these materials must retain this license and any
+applicable copyright or attribution notices included with the original materials.
+
+Modified implementation or verification files must be clearly identified as
+modified and must not imply that the modifications were verified, certified,
+endorsed, or authored by the original project maintainers.
+
+Third-party components remain subject to their own licenses and notices.
+
+3. Documentation and Architecture Materials
+
+Unless a file or section states otherwise, Structural Validity Receipt
+documentation, architectural descriptions, specifications, diagrams, and
+explanatory materials are licensed under the Creative Commons
+Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0).
+
+Under that license, these materials may be shared and adapted for non-commercial
+purposes with appropriate attribution, a link to the license, and an indication
+of whether changes were made.
+
+The full license terms govern these materials:
+
+https://creativecommons.org/licenses/by-nc/4.0/legalcode
+
+Commercial use of substantial portions of the documentation or architecture
+materials requires separate permission from the relevant rights holder unless the
+use is limited to factual reference, interoperability, review, or implementation
+of independently written software without substantial copying of the protected
+materials.
+
+Nothing in this license is intended to restrict rights that may otherwise be
+available under applicable law.
+
+4. Attribution
+
+Attribution is not required for use, modification, or redistribution of the
+reference implementation or verification artifacts, but it is appreciated.
+
+Where attribution is required for documentation or architecture materials, or
+where voluntary attribution is provided for the reference implementation, a
+reasonable attribution is:
+
+Structural Validity Receipt
+Developed within the Shunyaya Framework
+
+Attribution may be provided in documentation, notices, credits, or another
+reasonable location appropriate to the form of redistribution or adaptation.
+
+Attribution must not imply endorsement.
+
+5. Names and Marks
+
+This license does not grant trademark rights or permission to imply endorsement.
+
+The names Structural Validity Receipt, Shunyaya Framework, Shunyaya, and related
+project names may be used for accurate factual reference and attribution.
+
+6. Verification and Assurance Claims
+
+A passing reference audit, conformance result, hostile-vector result, bridge
+self-test, standalone verification result, separate reconstruction result, bundle
+verification result, checksum result, or other verification result applies only to
+the declared files, profiles, inputs, corpora, contexts, schemas, and verification
+boundary associated with that result.
+
+Modified files, changed rules, changed profiles, changed dependency closures,
+changed contexts, changed corpora, changed schemas, changed evidence, or changed
+verification artifacts require their own verification.
+
+Redistribution, modification, or use of the covered materials must not imply
+third-party verification, certification, production qualification, legal approval,
+regulatory approval, security approval, safety approval, financial approval, or
+endorsement by the original project maintainers unless such a claim has been
+separately and expressly authorized.
+
+Reference audits and separate implementation reconstruction do not, by themselves,
+constitute independent third-party verification or certification.
+
+7. No Validity, Security, Legal, or Safety Warranty
+
+THE STRUCTURAL VALIDITY RECEIPT REFERENCE IMPLEMENTATION, VERIFICATION ARTIFACTS,
+ARCHITECTURE, DIAGRAMS, SPECIFICATIONS, AND DOCUMENTATION ARE PROVIDED "AS IS",
+WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, NON-INFRINGEMENT, ACCURACY,
+RELIABILITY, SECURITY, SAFETY, AVAILABILITY, OR CORRECTNESS.
+
+Structural Validity Receipt is not a replacement for authentication, source
+verification, factual validation, legal review, regulatory compliance, safety
+assessment, organizational approval, application security, operational controls,
+or domain-specific decision and execution systems.
+
+A structurally CURRENT, STALE, INCOMPLETE, CONFLICT, UNSUPPORTED, reconstructed,
+or otherwise verified result does not by itself establish factual truth,
+authenticity, legal validity, regulatory approval, safety, policy approval, or
+execution authority.
+
+8. Limitation of Liability
+
+To the maximum extent permitted by applicable law, the authors and contributors
+shall not be liable for any claim, damages, loss, or other liability arising from
+use, modification, distribution, implementation, extension, deployment,
+publication, verification, or reliance on Structural Validity Receipt or the
+covered materials.
+
+9. Acceptance
+
+Using, modifying, or redistributing the covered materials indicates acceptance of
+these terms.

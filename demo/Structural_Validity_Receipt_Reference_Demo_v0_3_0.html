@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Structural Validity Receipt — Reference Demo v0.3.0</title>
+<style>
+:root{
+  --bg:#eef3f7;
+  --panel:#ffffff;
+  --panel-soft:#f7f9fb;
+  --ink:#16212c;
+  --muted:#657382;
+  --line:#d7e0e8;
+  --accent:#245d73;
+  --accent-soft:#e7f0f4;
+  --good:#1f7a55;
+  --good-soft:#e8f5ef;
+  --warn:#9a6a16;
+  --warn-soft:#fbf3df;
+  --bad:#a33b3b;
+  --bad-soft:#f9e8e8;
+  --shadow:0 8px 24px rgba(30,48,64,.08);
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{
+  margin:0;
+  color:var(--ink);
+  background:var(--bg);
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  line-height:1.42;
+}
+button{font:inherit}
+.topbar{
+  min-height:54px;
+  padding:8px 18px;
+  background:#13232d;
+  color:#fff;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  border-bottom:1px solid rgba(255,255,255,.1);
+}
+.brand{
+  min-width:0;
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.mark{
+  width:30px;
+  height:30px;
+  border:1px solid rgba(255,255,255,.35);
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  font-weight:800;
+  font-size:14px;
+}
+.title-wrap{min-width:0}
+.title{
+  margin:0;
+  font-size:16px;
+  line-height:1.15;
+  font-weight:760;
+  letter-spacing:.01em;
+}
+.subtitle{
+  margin:3px 0 0;
+  font-size:11px;
+  color:#c7d4db;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.version{
+  font:700 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  color:#dce8ed;
+  border:1px solid rgba(255,255,255,.18);
+  border-radius:999px;
+  padding:6px 9px;
+  white-space:nowrap;
+}
+.shell{
+  max-width:1540px;
+  margin:0 auto;
+  padding:14px 16px 10px;
+}
+.claim-strip{
+  display:grid;
+  grid-template-columns:minmax(0,1.6fr) minmax(260px,.8fr);
+  gap:12px;
+  margin-bottom:12px;
+}
+.claim-box,
+.profile-box{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  padding:13px 15px;
+}
+.eyebrow{
+  text-transform:uppercase;
+  letter-spacing:.11em;
+  font-size:10px;
+  color:var(--muted);
+  font-weight:800;
+  margin-bottom:5px;
+}
+.claim-text{
+  font-size:19px;
+  font-weight:780;
+  margin:0;
+}
+.profile-line{
+  font:700 12px/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  color:var(--accent);
+  overflow-wrap:anywhere;
+}
+.metrics{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:10px;
+  margin-bottom:12px;
+}
+.metric{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:11px 13px;
+  box-shadow:0 4px 15px rgba(30,48,64,.055);
+  min-width:0;
+}
+.metric-label{
+  color:var(--muted);
+  text-transform:uppercase;
+  letter-spacing:.085em;
+  font-size:10px;
+  font-weight:800;
+}
+.metric-value{
+  margin-top:5px;
+  font-size:23px;
+  font-weight:820;
+  line-height:1.1;
+  font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;
+}
+.metric-help{
+  margin-top:4px;
+  color:var(--muted);
+  font-size:11px;
+}
+.status-current{color:var(--good)}
+.status-stale{color:var(--bad)}
+.status-conflict{color:var(--bad)}
+.status-incomplete{color:var(--warn)}
+.status-unsupported{color:var(--muted)}
+.workspace{
+  display:grid;
+  grid-template-columns:minmax(270px,.78fr) minmax(430px,1.28fr) minmax(320px,.94fr);
+  gap:12px;
+  align-items:start;
+}
+.panel{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  overflow:hidden;
+}
+.panel-head{
+  padding:11px 13px;
+  border-bottom:1px solid var(--line);
+  background:var(--panel-soft);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+.panel-title{
+  margin:0;
+  font-size:13px;
+  font-weight:820;
+}
+.panel-note{
+  font-size:10px;
+  color:var(--muted);
+  text-align:right;
+}
+.panel-body{padding:12px}
+.action-grid{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:8px;
+}
+.action{
+  width:100%;
+  text-align:left;
+  border:1px solid var(--line);
+  background:#fff;
+  color:var(--ink);
+  border-radius:11px;
+  padding:10px 11px;
+  cursor:pointer;
+  transition:transform .05s ease,border-color .15s ease,background .15s ease;
+}
+.action:hover{border-color:#9db3c1;background:#fbfdfe}
+.action:active{transform:translateY(1px)}
+.action:focus-visible{outline:3px solid rgba(36,93,115,.2);outline-offset:2px}
+.action strong{
+  display:block;
+  font-size:12px;
+  margin-bottom:2px;
+}
+.action span{
+  display:block;
+  font-size:10px;
+  color:var(--muted);
+}
+.action.accent{border-color:#9db9c5;background:var(--accent-soft)}
+.action.danger{border-color:#e1bcbc;background:#fffafa}
+.action.reset{background:#f5f7f8}
+.current-message{
+  margin-top:10px;
+  border-left:4px solid var(--accent);
+  background:var(--accent-soft);
+  padding:10px 11px;
+  border-radius:10px;
+}
+.current-message.good{border-color:var(--good);background:var(--good-soft)}
+.current-message.bad{border-color:var(--bad);background:var(--bad-soft)}
+.current-message.warn{border-color:var(--warn);background:var(--warn-soft)}
+.message-title{
+  font-size:11px;
+  font-weight:850;
+  text-transform:uppercase;
+  letter-spacing:.07em;
+  margin-bottom:4px;
+}
+.message-text{
+  font-size:12px;
+  margin:0;
+}
+.table-wrap{overflow-x:auto}
+table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:11px;
+}
+th,td{
+  padding:8px 7px;
+  border-bottom:1px solid var(--line);
+  text-align:left;
+  vertical-align:middle;
+  white-space:nowrap;
+}
+th{
+  color:var(--muted);
+  font-size:9px;
+  text-transform:uppercase;
+  letter-spacing:.07em;
+  font-weight:850;
+  background:#fbfcfd;
+}
+tr:last-child td{border-bottom:0}
+.dep-name{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-weight:700;
+}
+.changed{color:var(--bad);font-weight:800}
+.same{color:var(--good);font-weight:800}
+.missing{color:var(--warn);font-weight:800}
+.outside-box{
+  margin-top:10px;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+}
+.mini{
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:9px 10px;
+  background:var(--panel-soft);
+}
+.mini-label{
+  color:var(--muted);
+  font-size:9px;
+  text-transform:uppercase;
+  letter-spacing:.07em;
+  font-weight:800;
+}
+.mini-value{
+  margin-top:4px;
+  font-size:13px;
+  font-weight:780;
+  overflow-wrap:anywhere;
+}
+.ledger{
+  margin-top:12px;
+  border-top:1px solid var(--line);
+  padding-top:10px;
+}
+.ledger-title{
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  align-items:center;
+  margin-bottom:7px;
+}
+.ledger-title strong{font-size:11px}
+.ledger-list{
+  display:grid;
+  gap:6px;
+  max-height:236px;
+  overflow:auto;
+  padding-right:2px;
+}
+.event{
+  display:grid;
+  grid-template-columns:34px minmax(0,1fr);
+  gap:7px;
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:7px 8px;
+  background:#fff;
+}
+.event-num{
+  font:800 10px/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  color:var(--accent);
+}
+.event-main{
+  min-width:0;
+}
+.event-class{
+  font-size:9px;
+  font-weight:850;
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  overflow-wrap:anywhere;
+}
+.event-note{
+  margin-top:2px;
+  font-size:10px;
+  color:var(--muted);
+  overflow-wrap:anywhere;
+}
+.empty{
+  color:var(--muted);
+  font-size:11px;
+  text-align:center;
+  padding:18px 6px;
+  border:1px dashed var(--line);
+  border-radius:10px;
+}
+.receipt-grid{
+  display:grid;
+  gap:7px;
+}
+.receipt-row{
+  display:grid;
+  grid-template-columns:minmax(110px,.8fr) minmax(0,1.2fr);
+  gap:8px;
+  padding-bottom:7px;
+  border-bottom:1px solid var(--line);
+  align-items:start;
+}
+.receipt-row:last-child{border-bottom:0;padding-bottom:0}
+.receipt-key{
+  color:var(--muted);
+  font-size:10px;
+  font-weight:760;
+}
+.receipt-value{
+  font-size:10px;
+  text-align:right;
+  overflow-wrap:anywhere;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+.witness{
+  margin-top:11px;
+  padding:10px;
+  border-radius:10px;
+  border:1px solid var(--line);
+  background:var(--panel-soft);
+}
+.witness strong{
+  display:block;
+  font-size:10px;
+  text-transform:uppercase;
+  letter-spacing:.07em;
+  margin-bottom:4px;
+}
+.witness p{
+  margin:0;
+  font-size:11px;
+}
+.receipt-actions{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:9px;
+  margin-top:14px;
+}
+.small-btn{
+  width:100%;
+  min-height:46px;
+  border:1px solid #8faab7;
+  background:var(--accent-soft);
+  color:var(--accent);
+  border-radius:11px;
+  padding:12px 14px;
+  cursor:pointer;
+  font-size:12px;
+  font-weight:850;
+  letter-spacing:.01em;
+  transition:transform .05s ease,border-color .15s ease,background .15s ease;
+}
+.small-btn:hover{
+  background:#dbe9ef;
+  border-color:#7294a3;
+}
+.small-btn:active{transform:translateY(1px)}
+.small-btn:focus-visible{outline:3px solid rgba(36,93,115,.2);outline-offset:2px}
+.audit-line{
+  margin-top:10px;
+  min-height:38px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  padding:9px 11px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:var(--panel-soft);
+  color:var(--muted);
+  font-size:11px;
+  font-weight:750;
+  text-align:center;
+}
+.audit-line strong{
+  font-size:12px;
+  font-weight:900;
+}
+.audit-line.audit-pass{
+  border-color:#a8d2bd;
+  background:var(--good-soft);
+  color:var(--good);
+}
+.audit-line.audit-fail{
+  border-color:#e2b6b6;
+  background:var(--bad-soft);
+  color:var(--bad);
+}
+.audit-line.audit-running{
+  border-color:#b9cbd5;
+  background:var(--accent-soft);
+  color:var(--accent);
+}
+.footer{
+  max-width:1540px;
+  margin:0 auto;
+  padding:7px 16px 13px;
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  color:#7b8792;
+  font-size:9px;
+}
+.footer strong{
+  color:#5f6e79;
+  font-weight:750;
+}
+@media(max-width:1180px){
+  .workspace{grid-template-columns:minmax(250px,.8fr) minmax(0,1.2fr)}
+  .panel.receipt-panel{grid-column:1/-1}
+  .receipt-panel .panel-body{display:grid;grid-template-columns:1.1fr .9fr;gap:12px}
+  .witness{margin-top:0}
+}
+@media(max-width:820px){
+  .claim-strip{grid-template-columns:1fr}
+  .metrics{grid-template-columns:1fr 1fr}
+  .workspace{grid-template-columns:1fr}
+  .panel.receipt-panel{grid-column:auto}
+  .receipt-panel .panel-body{display:block}
+  .witness{margin-top:11px}
+}
+@media(max-width:520px){
+  .topbar{padding:8px 11px}
+  .subtitle{display:none}
+  .shell{padding:10px}
+  .metrics{grid-template-columns:1fr 1fr}
+  .metric-value{font-size:18px}
+  .claim-text{font-size:16px}
+  .footer{padding:7px 10px 11px;flex-direction:column;gap:3px}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="mark">SVR</div>
+    <div class="title-wrap">
+      <h1 class="title">Structural Validity Receipt</h1>
+    </div>
+  </div>
+  <div class="version">REFERENCE DEMO v0.3.0</div>
+</header>
+
+<main class="shell">
+  <section class="claim-strip" aria-label="Established result and validity profile">
+    <div class="claim-box">
+      <div class="eyebrow">Established Result</div>
+      <p class="claim-text">Supplier B is the lowest-cost eligible supplier.</p>
+    </div>
+    <div class="profile-box">
+      <div class="eyebrow">Validity Profile</div>
+      <div class="profile-line">SUPPLIER_SELECTION_VALIDITY / SVR-PROFILE-1-D01</div>
+    </div>
+  </section>
+
+  <section class="metrics" aria-label="Current validity metrics">
+    <div class="metric">
+      <div class="metric-label">Chronological Age</div>
+      <div class="metric-value" id="chronoAge">0 minutes</div>
+      <div class="metric-help">Elapsed time since establishment</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Global STIME</div>
+      <div class="metric-value" id="globalStime">42</div>
+      <div class="metric-help">Accepted structural progression</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Structural Age</div>
+      <div class="metric-value" id="structuralAge">0</div>
+      <div class="metric-help">Accepted result-relevant changes</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Current Validity</div>
+      <div class="metric-value status-current" id="validityState">CURRENT</div>
+      <div class="metric-help" id="validityHelp">The established result still survives.</div>
+    </div>
+  </section>
+
+  <section class="workspace">
+    <section class="panel">
+      <div class="panel-head">
+        <h2 class="panel-title">Active Working Area</h2>
+        <div class="panel-note">Apply one structural event at a time</div>
+      </div>
+      <div class="panel-body">
+        <div class="action-grid">
+          <button class="action" type="button" data-action="advance-time">
+            <strong>Advance Chronological Time</strong>
+            <span>Add 6 hours. Structural age should not move.</span>
+          </button>
+          <button class="action" type="button" data-action="unrelated">
+            <strong>Apply Unrelated Change</strong>
+            <span>Advance global STIME outside the dependency closure.</span>
+          </button>
+          <button class="action" type="button" data-action="duplicate">
+            <strong>Replay Exact Duplicate</strong>
+            <span>Repeat Supplier B's current price without new progression.</span>
+          </button>
+          <button class="action accent" type="button" data-action="lower-b">
+            <strong>Lower Supplier B Price to 90</strong>
+            <span>Relevant change; the established result should survive.</span>
+          </button>
+          <button class="action danger" type="button" data-action="raise-b">
+            <strong>Raise Supplier B Price to 150</strong>
+            <span>Relevant change; another eligible supplier becomes cheaper.</span>
+          </button>
+          <button class="action danger" type="button" data-action="conflict">
+            <strong>Introduce Conflicting Price Evidence</strong>
+            <span>Make current Supplier B price evidence incompatible.</span>
+          </button>
+          <button class="action" type="button" data-action="missing">
+            <strong>Remove Required Eligibility State</strong>
+            <span>Withhold Supplier C eligibility and force INCOMPLETE.</span>
+          </button>
+          <button class="action reset" type="button" data-action="reset">
+            <strong>Reset Demonstration</strong>
+            <span>Restore the original result, baseline, and evidence state.</span>
+          </button>
+        </div>
+        <div class="current-message good" id="messageBox" aria-live="polite">
+          <div class="message-title" id="messageTitle">CURRENT</div>
+          <p class="message-text" id="messageText">No accepted result-relevant change has occurred since the baseline.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2 class="panel-title">Declared Dependency Closure</h2>
+        <div class="panel-note">Only result-affecting dependencies age this result</div>
+      </div>
+      <div class="panel-body">
+        <div class="table-wrap">
+          <table aria-label="Dependency closure">
+            <thead>
+              <tr>
+                <th>Dependency</th>
+                <th>Baseline</th>
+                <th>Current</th>
+                <th>State</th>
+              </tr>
+            </thead>
+            <tbody id="dependencyRows"></tbody>
+          </table>
+        </div>
+        <div class="outside-box">
+          <div class="mini">
+            <div class="mini-label">Outside Closure</div>
+            <div class="mini-value" id="employeePhone">Employee phone: 555-0100</div>
+          </div>
+          <div class="mini">
+            <div class="mini-label">Ignored Unrelated Changes</div>
+            <div class="mini-value" id="unrelatedCount">0</div>
+          </div>
+        </div>
+
+        <div class="ledger">
+          <div class="ledger-title">
+            <strong>Structural Change Ledger</strong>
+            <span class="panel-note" id="ledgerCount">0 events</span>
+          </div>
+          <div class="ledger-list" id="ledgerList">
+            <div class="empty">No post-baseline events yet.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel receipt-panel">
+      <div class="panel-head">
+        <h2 class="panel-title">Structural Validity Receipt</h2>
+        <div class="panel-note">Current bounded resolution evidence</div>
+      </div>
+      <div class="panel-body">
+        <div>
+          <div class="receipt-grid" id="receiptGrid"></div>
+          <div class="receipt-actions">
+            <button class="small-btn" id="downloadReceipt" type="button">Download Receipt JSON</button>
+            <button class="small-btn" id="runAudit" type="button">Run Deterministic Audit</button>
+          </div>
+          <div class="audit-line" id="auditLine">Audit ready · <strong>await SVR_AUDIT.runAll()</strong></div>
+        </div>
+        <div class="witness">
+          <strong id="witnessTitle">Current Witness</strong>
+          <p id="witnessText">The result remains current because the declared validity invariant still holds against the current admissible dependency state.</p>
+        </div>
+      </div>
+    </section>
+  </section>
+</main>
+
+<footer class="footer">
+  <div>Structural Validity Receipt v0.3.0 · Core SVR-CORE-1-D01 · Profile SVR-PROFILE-1-D01 · Audit SVR-AUDIT-1-D02</div>
+  <div><strong>Shunyaya Framework</strong></div>
+</footer>
+
+<script>
+(() => {
+  "use strict";
+
+  const VERSION = "0.3.0";
+  const CORE_PROFILE = "SVR-CORE-1-D01";
+  const PROFILE = "SVR-PROFILE-1-D01";
+  const AUDIT_PROFILE = "SVR-AUDIT-1-D02";
+  const EXPECTED_VALIDITY_PROFILE_ID = "5b175723236bf87615f842c559036fa10058b82fb229017a8d6910622746b426";
+  const VALIDITY_PROFILE_SUBJECT = Object.freeze({"schema":"SVR-VALIDITY-PROFILE-1-D01","version":"0.3.0","profile_code":"SVR-PROFILE-1-D01","name":"Supplier Selection Validity","question":"Does the established result that Supplier B is the lowest-cost eligible supplier still satisfy the declared validity invariant against the current admissible dependency state?","established_result":"Supplier B is the lowest-cost eligible supplier.","dependency_closure":{"required_dependencies":["supplier_A.price","supplier_A.eligibility","supplier_B.price","supplier_B.eligibility","supplier_C.price","supplier_C.eligibility"],"required_dependency_count":6,"closure_rule":"Only changes affecting declared required dependencies are result-relevant for this profile."},"validity_invariant":{"type":"LOWEST_COST_ELIGIBLE_SUPPLIER","subject_supplier":"supplier_B","rule":"Supplier B remains CURRENT iff Supplier B is eligible and no other eligible supplier has a lower current price.","tie_policy":"CURRENT_IF_NO_ELIGIBLE_SUPPLIER_HAS_STRICTLY_LOWER_PRICE"},"transition_rules":{"chronological_time_only":{"classification":"CHRONOLOGICAL_TIME_ONLY","accepted_structural_transition":false,"advances_global_stime":false,"advances_structural_age":false},"outside_dependency_closure":{"classification":"OUTSIDE_DEPENDENCY_CLOSURE","accepted_structural_transition":true,"advances_global_stime":true,"advances_structural_age":false},"exact_duplicate":{"classification":"DUPLICATE","accepted_structural_transition":false,"advances_global_stime":false,"advances_structural_age":false},"relevant_result_preserving_change":{"classification":"RELEVANT_RESULT_PRESERVING_CHANGE","accepted_structural_transition":true,"advances_global_stime":true,"advances_structural_age":true,"validity_state_after_re_evaluation":"CURRENT"},"relevant_result_invalidating_change":{"classification":"RELEVANT_RESULT_INVALIDATING_CHANGE","accepted_structural_transition":true,"advances_global_stime":true,"advances_structural_age":true,"validity_state_after_re_evaluation":"STALE"},"missing_required_current_state":{"classification":"MISSING_REQUIRED_CURRENT_STATE","accepted_structural_transition":true,"advances_global_stime":true,"advances_structural_age":true,"validity_state_after_re_evaluation":"INCOMPLETE"},"conflicting_change":{"classification":"CONFLICTING_CHANGE","accepted_structural_transition":false,"advances_global_stime":false,"advances_structural_age":false,"validity_state_after_re_evaluation":"CONFLICT"}},"result_states":["CURRENT","STALE","INCOMPLETE","CONFLICT","UNSUPPORTED"],"resolution_rules":{"conflict_precedence":"CONFLICT","missing_required_dependency_precedence_after_conflict_check":"INCOMPLETE","current_rule":"If no conflict or missing required dependency exists, evaluate the validity invariant against the current dependency state.","stale_rule":"STALE is returned when the established result no longer satisfies the validity invariant.","structural_age_rule":"Structural age counts accepted result-relevant transitions since the baseline and is not itself a validity state.","result_preservation_rule":"structural_age > 0 does not automatically imply STALE."},"witness_rules":{"current":"Record why the established result still satisfies the validity invariant.","stale":"Identify the current lower-cost eligible supplier and the current Supplier B price.","conflict":"Identify the dependency carrying incompatible current evidence and withhold a forced validity result.","incomplete":"Identify each missing required current dependency."},"authority_boundary":{"execution_authority":"NONE","claims":["Structural validity is not factual truth.","Structural validity is not authenticity.","Structural validity is not approval.","Structural validity is not legal validity.","Structural validity is not safety certification.","Structural validity is not execution authority."]},"limitations":["This profile is bounded to the three-supplier reference demonstration.","It does not establish whether the original supplier data is factually correct or authentic.","It does not authorize purchasing, payment, contracting, or any other execution.","It does not claim that elapsed time is irrelevant where a separate chronological rule applies.","It does not define a universal supplier-selection policy."]});
+  const BASE_STIME = 42;
+  const CLAIM = "Supplier B is the lowest-cost eligible supplier.";
+  const baseline = Object.freeze({
+    supplier_A: Object.freeze({ price: 120, eligible: true }),
+    supplier_B: Object.freeze({ price: 100, eligible: true }),
+    supplier_C: Object.freeze({ price: 130, eligible: true })
+  });
+
+  const clone = value => JSON.parse(JSON.stringify(value));
+
+  const canonical = value => {
+    if (Array.isArray(value)) return "[" + value.map(canonical).join(",") + "]";
+    if (value && typeof value === "object") {
+      return "{" + Object.keys(value).sort().map(k => JSON.stringify(k) + ":" + canonical(value[k])).join(",") + "}";
+    }
+    return JSON.stringify(value);
+  };
+
+  const sha256 = async value => {
+    const bytes = new TextEncoder().encode(typeof value === "string" ? value : canonical(value));
+    const digest = await crypto.subtle.digest("SHA-256", bytes);
+    return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
+  };
+
+  const createInitialState = () => ({
+    chronologicalMinutes: 0,
+    globalStime: BASE_STIME,
+    structuralAge: 0,
+    current: clone(baseline),
+    conflict: null,
+    eventSeq: 0,
+    events: [],
+    unrelatedCount: 0,
+    duplicateCount: 0,
+    relevantAcceptedCount: 0,
+    employeePhoneSerial: 0
+  });
+
+  let state = createInitialState();
+  let latestReceipt = null;
+
+  const dependencyList = () => [
+    ["supplier_A.price", baseline.supplier_A.price, state.current.supplier_A.price],
+    ["supplier_A.eligibility", baseline.supplier_A.eligible, state.current.supplier_A.eligible],
+    ["supplier_B.price", baseline.supplier_B.price, state.current.supplier_B.price],
+    ["supplier_B.eligibility", baseline.supplier_B.eligible, state.current.supplier_B.eligible],
+    ["supplier_C.price", baseline.supplier_C.price, state.current.supplier_C.price],
+    ["supplier_C.eligibility", baseline.supplier_C.eligible, state.current.supplier_C.eligible]
+  ];
+
+  const missingDependencies = current => {
+    const missing = [];
+    for (const supplier of ["supplier_A", "supplier_B", "supplier_C"]) {
+      if (current[supplier].price === null || current[supplier].price === undefined) missing.push(supplier + ".price");
+      if (current[supplier].eligible === null || current[supplier].eligible === undefined) missing.push(supplier + ".eligibility");
+    }
+    return missing;
+  };
+
+  const resolveValidity = snapshot => {
+    if (snapshot.conflict) {
+      return {
+        state: "CONFLICT",
+        reason: "Incompatible current evidence exists for " + snapshot.conflict.dependency + ".",
+        witness: "The system refuses to force one current validity result while incompatible evidence remains unresolved."
+      };
+    }
+
+    const missing = missingDependencies(snapshot.current);
+    if (missing.length) {
+      return {
+        state: "INCOMPLETE",
+        reason: "Required current dependency evidence is missing.",
+        witness: "Missing dependency: " + missing.join(", ") + "."
+      };
+    }
+
+    const candidates = Object.entries(snapshot.current)
+      .filter(([, value]) => value.eligible === true)
+      .map(([supplier, value]) => ({ supplier, price: value.price }))
+      .sort((a, b) => a.price - b.price || a.supplier.localeCompare(b.supplier));
+
+    const b = snapshot.current.supplier_B;
+    const winner = candidates[0] || null;
+    const current = b.eligible === true && winner && b.price === winner.price;
+
+    if (current) {
+      if (snapshot.structuralAge === 0) {
+        return {
+          state: "CURRENT",
+          reason: "No accepted result-relevant change has altered the baseline conclusion.",
+          witness: "The declared validity invariant still holds against the current admissible dependency state."
+        };
+      }
+      return {
+        state: "CURRENT",
+        reason: "Relevant accepted change occurred, but the established result survived re-evaluation.",
+        witness: "Supplier B remains an eligible lowest-cost supplier after " + snapshot.structuralAge + " accepted result-relevant change" + (snapshot.structuralAge === 1 ? "" : "s") + "."
+      };
+    }
+
+    const name = winner ? winner.supplier.replace("supplier_", "Supplier ") : "No supplier";
+    const price = winner ? winner.price : "n/a";
+    return {
+      state: "STALE",
+      reason: "The established result no longer satisfies the declared validity invariant.",
+      witness: name + " is now the lowest-cost eligible supplier at " + price + "; Supplier B is at " + b.price + "."
+    };
+  };
+
+  const pushEvent = (classification, note, before, accepted, relevant) => {
+    state.eventSeq += 1;
+    state.events.unshift({
+      id: state.eventSeq,
+      classification,
+      note,
+      accepted,
+      relevant,
+      stimeBefore: before.globalStime,
+      stimeAfter: state.globalStime,
+      ageBefore: before.structuralAge,
+      ageAfter: state.structuralAge
+    });
+  };
+
+  const acceptUnrelated = () => {
+    const before = clone(state);
+    state.employeePhoneSerial += 1;
+    state.unrelatedCount += 1;
+    state.globalStime += 1;
+    pushEvent(
+      "OUTSIDE_DEPENDENCY_CLOSURE",
+      "Employee phone record changed. Global STIME advanced; result-specific structural age did not.",
+      before,
+      true,
+      false
+    );
+  };
+
+  const applySupplierBPrice = target => {
+    const before = clone(state);
+    if (state.conflict) {
+      pushEvent(
+        "BLOCKED_BY_CONFLICT",
+        "Price mutation withheld while conflicting Supplier B price evidence remains unresolved.",
+        before,
+        false,
+        true
+      );
+      return;
+    }
+    if (state.current.supplier_B.price === target) {
+      state.duplicateCount += 1;
+      pushEvent(
+        "DUPLICATE",
+        "Supplier B price " + target + " already matches the accepted current state.",
+        before,
+        false,
+        true
+      );
+      return;
+    }
+    const old = state.current.supplier_B.price;
+    state.current.supplier_B.price = target;
+    state.globalStime += 1;
+    state.structuralAge += 1;
+    state.relevantAcceptedCount += 1;
+    const resolved = resolveValidity(state);
+    pushEvent(
+      resolved.state === "CURRENT" ? "RELEVANT_RESULT_PRESERVING_CHANGE" : "RELEVANT_RESULT_INVALIDATING_CHANGE",
+      "Supplier B price changed from " + old + " to " + target + ".",
+      before,
+      true,
+      true
+    );
+  };
+
+  const replayDuplicate = () => {
+    const before = clone(state);
+    state.duplicateCount += 1;
+    pushEvent(
+      "DUPLICATE",
+      "Supplier B price " + state.current.supplier_B.price + " was replayed exactly. No new structural progression.",
+      before,
+      false,
+      true
+    );
+  };
+
+  const introduceConflict = () => {
+    const before = clone(state);
+    if (state.conflict) {
+      state.duplicateCount += 1;
+      pushEvent(
+        "DUPLICATE_CONFLICT_EVIDENCE",
+        "The same unresolved Supplier B price conflict is already visible.",
+        before,
+        false,
+        true
+      );
+      return;
+    }
+    state.conflict = {
+      dependency: "supplier_B.price",
+      accepted: state.current.supplier_B.price,
+      conflicting: state.current.supplier_B.price === 80 ? 150 : 80
+    };
+    pushEvent(
+      "CONFLICTING_CHANGE",
+      "Incompatible Supplier B price evidence became visible. No forced state transition was admitted.",
+      before,
+      false,
+      true
+    );
+  };
+
+  const removeRequiredDependency = () => {
+    const before = clone(state);
+    if (state.conflict) {
+      pushEvent(
+        "BLOCKED_BY_CONFLICT",
+        "Dependency removal withheld while conflicting Supplier B price evidence remains unresolved.",
+        before,
+        false,
+        true
+      );
+      return;
+    }
+    if (state.current.supplier_C.eligible === null) {
+      state.duplicateCount += 1;
+      pushEvent(
+        "DUPLICATE",
+        "Supplier C eligibility is already missing.",
+        before,
+        false,
+        true
+      );
+      return;
+    }
+    state.current.supplier_C.eligible = null;
+    state.globalStime += 1;
+    state.structuralAge += 1;
+    state.relevantAcceptedCount += 1;
+    pushEvent(
+      "MISSING_REQUIRED_CURRENT_STATE",
+      "Supplier C eligibility was withheld from the current dependency state.",
+      before,
+      true,
+      true
+    );
+  };
+
+  const advanceTime = () => {
+    const before = clone(state);
+    state.chronologicalMinutes += 360;
+    pushEvent(
+      "CHRONOLOGICAL_TIME_ONLY",
+      "Six hours elapsed. No structural transition was admitted.",
+      before,
+      false,
+      false
+    );
+  };
+
+  const applyAction = action => {
+    if (action === "advance-time") advanceTime();
+    else if (action === "unrelated") acceptUnrelated();
+    else if (action === "duplicate") replayDuplicate();
+    else if (action === "lower-b") applySupplierBPrice(90);
+    else if (action === "raise-b") applySupplierBPrice(150);
+    else if (action === "conflict") introduceConflict();
+    else if (action === "missing") removeRequiredDependency();
+    else if (action === "reset") state = createInitialState();
+    render();
+  };
+
+  const formatAge = minutes => {
+    if (minutes === 0) return "0 minutes";
+    const days = Math.floor(minutes / 1440);
+    const hours = Math.floor((minutes % 1440) / 60);
+    const mins = minutes % 60;
+    const parts = [];
+    if (days) parts.push(days + "d");
+    if (hours) parts.push(hours + "h");
+    if (mins) parts.push(mins + "m");
+    return parts.join(" ");
+  };
+
+  const statusClass = validity => {
+    if (validity === "CURRENT") return "status-current";
+    if (validity === "STALE") return "status-stale";
+    if (validity === "CONFLICT") return "status-conflict";
+    if (validity === "INCOMPLETE") return "status-incomplete";
+    return "status-unsupported";
+  };
+
+  const short = value => value ? value.slice(0, 14) + "…" : "pending";
+
+  const buildReceipt = async () => {
+    const validity = resolveValidity(state);
+    const dependencyProfile = VALIDITY_PROFILE_SUBJECT;
+    const baselineState = clone(baseline);
+    const currentState = clone(state.current);
+    const claimId = await sha256({ claim: CLAIM });
+    const profileId = await sha256(dependencyProfile);
+    const baselineId = await sha256(baselineState);
+    const currentId = await sha256({ current: currentState, conflict: state.conflict });
+    const acceptedChanges = state.events.filter(e => e.accepted).slice().reverse();
+    const changeSetId = await sha256(acceptedChanges);
+    const resultSubject = {
+      claim_id: claimId,
+      validity_profile_id: profileId,
+      baseline_dependency_state_id: baselineId,
+      current_dependency_state_id: currentId,
+      structural_age: state.structuralAge,
+      validity_state: validity.state,
+      witness: validity.witness
+    };
+    const validityResultId = await sha256(resultSubject);
+    const receiptSubject = {
+      schema: "SVR-RECEIPT-1-D01",
+      version: VERSION,
+      core_profile: CORE_PROFILE,
+      claim: CLAIM,
+      ...resultSubject,
+      validity_result_id: validityResultId,
+      baseline_global_stime: BASE_STIME,
+      current_global_stime: state.globalStime,
+      chronological_age_minutes: state.chronologicalMinutes,
+      accepted_global_transitions_since_establishment: state.globalStime - BASE_STIME,
+      accepted_result_relevant_transitions: state.relevantAcceptedCount,
+      unrelated_changes_ignored: state.unrelatedCount,
+      duplicates_ignored: state.duplicateCount,
+      conflict: state.conflict,
+      accepted_change_set_id: changeSetId
+    };
+    const validityReceiptId = await sha256(receiptSubject);
+    return {
+      ...receiptSubject,
+      validity_receipt_id: validityReceiptId
+    };
+  };
+
+  const renderDependencies = () => {
+    const tbody = document.getElementById("dependencyRows");
+    tbody.innerHTML = dependencyList().map(([name, base, current]) => {
+      const isMissing = current === null || current === undefined;
+      const status = isMissing ? "MISSING" : (base === current ? "UNCHANGED" : "CHANGED");
+      const cls = isMissing ? "missing" : (base === current ? "same" : "changed");
+      const display = value => value === null || value === undefined ? "—" : String(value);
+      return "<tr><td class=\"dep-name\">" + name + "</td><td>" + display(base) + "</td><td>" + display(current) + "</td><td class=\"" + cls + "\">" + status + "</td></tr>";
+    }).join("");
+  };
+
+  const renderLedger = () => {
+    const list = document.getElementById("ledgerList");
+    const count = document.getElementById("ledgerCount");
+    count.textContent = state.events.length + (state.events.length === 1 ? " event" : " events");
+    if (!state.events.length) {
+      list.innerHTML = "<div class=\"empty\">No post-baseline events yet.</div>";
+      return;
+    }
+    list.innerHTML = state.events.map(event =>
+      "<div class=\"event\">" +
+        "<div class=\"event-num\">#" + String(event.id).padStart(2, "0") + "</div>" +
+        "<div class=\"event-main\">" +
+          "<div class=\"event-class\">" + event.classification + "</div>" +
+          "<div class=\"event-note\">" + event.note + " · STIME " + event.stimeBefore + "→" + event.stimeAfter + " · AGE " + event.ageBefore + "→" + event.ageAfter + "</div>" +
+        "</div>" +
+      "</div>"
+    ).join("");
+  };
+
+  const renderReceipt = async () => {
+    const receipt = await buildReceipt();
+    latestReceipt = receipt;
+    const rows = [
+      ["claim_id", short(receipt.claim_id)],
+      ["validity_profile_id", short(receipt.validity_profile_id)],
+      ["baseline_global_stime", receipt.baseline_global_stime],
+      ["current_global_stime", receipt.current_global_stime],
+      ["structural_age", receipt.structural_age],
+      ["validity_state", receipt.validity_state],
+      ["baseline_dependency_state_id", short(receipt.baseline_dependency_state_id)],
+      ["current_dependency_state_id", short(receipt.current_dependency_state_id)],
+      ["accepted_change_set_id", short(receipt.accepted_change_set_id)],
+      ["validity_result_id", short(receipt.validity_result_id)],
+      ["validity_receipt_id", short(receipt.validity_receipt_id)]
+    ];
+    document.getElementById("receiptGrid").innerHTML = rows.map(([k, v]) =>
+      "<div class=\"receipt-row\"><div class=\"receipt-key\">" + k + "</div><div class=\"receipt-value\">" + v + "</div></div>"
+    ).join("");
+  };
+
+  const render = async () => {
+    const validity = resolveValidity(state);
+    document.getElementById("chronoAge").textContent = formatAge(state.chronologicalMinutes);
+    document.getElementById("globalStime").textContent = state.globalStime;
+    document.getElementById("structuralAge").textContent = state.structuralAge;
+    const validityEl = document.getElementById("validityState");
+    validityEl.textContent = validity.state;
+    validityEl.className = "metric-value " + statusClass(validity.state);
+    document.getElementById("validityHelp").textContent = validity.reason;
+
+    const messageBox = document.getElementById("messageBox");
+    const tone = validity.state === "CURRENT" ? "good" : (validity.state === "STALE" || validity.state === "CONFLICT" ? "bad" : "warn");
+    messageBox.className = "current-message " + tone;
+    document.getElementById("messageTitle").textContent = validity.state;
+    document.getElementById("messageText").textContent = validity.reason;
+    document.getElementById("witnessTitle").textContent =
+      validity.state === "STALE" ? "Staleness Witness" :
+      validity.state === "CONFLICT" ? "Conflict Witness" :
+      validity.state === "INCOMPLETE" ? "Incomplete-State Witness" :
+      "Current Witness";
+    document.getElementById("witnessText").textContent = validity.witness;
+
+    document.getElementById("employeePhone").textContent =
+      "Employee phone: 555-" + String(100 + state.employeePhoneSerial).padStart(4, "0");
+    document.getElementById("unrelatedCount").textContent = state.unrelatedCount;
+
+    renderDependencies();
+    renderLedger();
+    await renderReceipt();
+  };
+
+  const snapshotForAudit = () => ({
+    chronologicalMinutes: state.chronologicalMinutes,
+    globalStime: state.globalStime,
+    structuralAge: state.structuralAge,
+    current: clone(state.current),
+    conflict: clone(state.conflict),
+    events: clone(state.events),
+    unrelatedCount: state.unrelatedCount,
+    duplicateCount: state.duplicateCount,
+    relevantAcceptedCount: state.relevantAcceptedCount,
+    employeePhoneSerial: state.employeePhoneSerial,
+    eventSeq: state.eventSeq
+  });
+
+  const restoreAuditSnapshot = snapshot => {
+    state = clone(snapshot);
+  };
+
+  let lastFullAuditResult = null;
+
+  const isSha256Hex = value =>
+    typeof value === "string" && /^[0-9a-f]{64}$/.test(value);
+
+  const receiptSubjectForHash = receipt => {
+    const subject = clone(receipt);
+    delete subject.validity_receipt_id;
+    return subject;
+  };
+
+  const AUDIT_GROUPS = Object.freeze({
+    CORE: async check => {
+      state = createInitialState();
+      check("initial global STIME is 42", state.globalStime === 42);
+      check("initial structural age is 0", state.structuralAge === 0);
+      check("initial chronological age is 0", state.chronologicalMinutes === 0);
+      check("initial validity is CURRENT", resolveValidity(state).state === "CURRENT");
+      check("baseline contains three suppliers", Object.keys(baseline).length === 3);
+      check("dependency closure contains six dependencies", dependencyList().length === 6);
+      check("initial dependency state has no missing fields", missingDependencies(state.current).length === 0);
+      check("initial conflict state is absent", state.conflict === null);
+      check("initial event ledger is empty", state.events.length === 0);
+      check("initial relevant accepted count is 0", state.relevantAcceptedCount === 0);
+      check("initial unrelated count is 0", state.unrelatedCount === 0);
+      check("initial duplicate count is 0", state.duplicateCount === 0);
+      check("reference claim is stable", CLAIM === "Supplier B is the lowest-cost eligible supplier.");
+      check("reference profile identifier is stable", PROFILE === "SVR-PROFILE-1-D01");
+      check("published validity profile identity is stable", EXPECTED_VALIDITY_PROFILE_ID === "5b175723236bf87615f842c559036fa10058b82fb229017a8d6910622746b426");
+    },
+
+    TIME_AND_RELEVANCE: async check => {
+      state = createInitialState();
+
+      advanceTime();
+      check("chronological action advances elapsed time", state.chronologicalMinutes === 360);
+      check("chronological action does not advance global STIME", state.globalStime === 42);
+      check("chronological action does not advance structural age", state.structuralAge === 0);
+      check("chronological action preserves CURRENT", resolveValidity(state).state === "CURRENT");
+      check("chronological event is classified explicitly", state.events[0].classification === "CHRONOLOGICAL_TIME_ONLY");
+      check("chronological event is not structurally accepted", state.events[0].accepted === false);
+
+      acceptUnrelated();
+      check("unrelated accepted change advances global STIME", state.globalStime === 43);
+      check("unrelated accepted change leaves structural age at 0", state.structuralAge === 0);
+      check("unrelated change counter increments", state.unrelatedCount === 1);
+      check("unrelated accepted change preserves CURRENT", resolveValidity(state).state === "CURRENT");
+      check("unrelated change leaves dependency state unchanged", canonical(state.current) === canonical(baseline));
+      check("unrelated event is outside dependency closure", state.events[0].classification === "OUTSIDE_DEPENDENCY_CLOSURE");
+      check("unrelated event is structurally accepted", state.events[0].accepted === true);
+      check("unrelated event is not result-relevant", state.events[0].relevant === false);
+
+      replayDuplicate();
+      check("duplicate does not advance global STIME", state.globalStime === 43);
+      check("duplicate does not advance structural age", state.structuralAge === 0);
+      check("duplicate counter increments", state.duplicateCount === 1);
+      check("duplicate is classified explicitly", state.events[0].classification === "DUPLICATE");
+      check("duplicate is not structurally accepted", state.events[0].accepted === false);
+      check("duplicate may target a relevant dependency without aging it", state.events[0].relevant === true);
+    },
+
+    VALIDITY_STATES: async check => {
+      state = createInitialState();
+
+      applySupplierBPrice(90);
+      check("preserving change sets Supplier B price to 90", state.current.supplier_B.price === 90);
+      check("preserving change advances global STIME to 43", state.globalStime === 43);
+      check("preserving change advances structural age to 1", state.structuralAge === 1);
+      check("preserving change increments relevant accepted count", state.relevantAcceptedCount === 1);
+      check("preserving change keeps validity CURRENT", resolveValidity(state).state === "CURRENT");
+      check("preserving change is classified correctly", state.events[0].classification === "RELEVANT_RESULT_PRESERVING_CHANGE");
+
+      applySupplierBPrice(150);
+      check("invalidating change sets Supplier B price to 150", state.current.supplier_B.price === 150);
+      check("invalidating change advances global STIME to 44", state.globalStime === 44);
+      check("invalidating change advances structural age to 2", state.structuralAge === 2);
+      check("invalidating change increments relevant accepted count to 2", state.relevantAcceptedCount === 2);
+      check("invalidating change produces STALE", resolveValidity(state).state === "STALE");
+      check("staleness witness identifies Supplier A", resolveValidity(state).witness.includes("Supplier A"));
+      check("invalidating change is classified correctly", state.events[0].classification === "RELEVANT_RESULT_INVALIDATING_CHANGE");
+
+      state = createInitialState();
+      introduceConflict();
+      check("conflicting evidence produces CONFLICT", resolveValidity(state).state === "CONFLICT");
+      check("conflict does not advance global STIME", state.globalStime === 42);
+      check("conflict does not advance structural age", state.structuralAge === 0);
+      check("conflict identifies supplier_B.price", state.conflict && state.conflict.dependency === "supplier_B.price");
+      check("conflict event is classified explicitly", state.events[0].classification === "CONFLICTING_CHANGE");
+
+      state = createInitialState();
+      removeRequiredDependency();
+      check("missing-state action removes Supplier C eligibility", state.current.supplier_C.eligible === null);
+      check("missing-state action advances global STIME", state.globalStime === 43);
+      check("missing-state action advances structural age", state.structuralAge === 1);
+      check("missing required state produces INCOMPLETE", resolveValidity(state).state === "INCOMPLETE");
+      check("missing-state event is classified explicitly", state.events[0].classification === "MISSING_REQUIRED_CURRENT_STATE");
+    },
+
+    IDENTITY: async check => {
+      state = createInitialState();
+      const r1 = await buildReceipt();
+      const r2 = await buildReceipt();
+
+      check("receipt identity is present", isSha256Hex(r1.validity_receipt_id));
+      check("validity result identity is present", isSha256Hex(r1.validity_result_id));
+      check("claim identity is present", isSha256Hex(r1.claim_id));
+      check("validity profile identity is present", isSha256Hex(r1.validity_profile_id));
+      check("baseline dependency identity is present", isSha256Hex(r1.baseline_dependency_state_id));
+      check("current dependency identity is present", isSha256Hex(r1.current_dependency_state_id));
+      check("accepted change-set identity is present", isSha256Hex(r1.accepted_change_set_id));
+
+      check("receipt identity is deterministic", r1.validity_receipt_id === r2.validity_receipt_id);
+      check("validity result identity is deterministic", r1.validity_result_id === r2.validity_result_id);
+      check("baseline dependency identity is deterministic", r1.baseline_dependency_state_id === r2.baseline_dependency_state_id);
+      check("current dependency identity is deterministic", r1.current_dependency_state_id === r2.current_dependency_state_id);
+      check("claim identity is deterministic", r1.claim_id === r2.claim_id);
+      check("validity profile identity is deterministic", r1.validity_profile_id === r2.validity_profile_id);
+
+      state = createInitialState();
+      const chronologicalBase = await buildReceipt();
+      advanceTime();
+      const chronologicalNext = await buildReceipt();
+      check("chronological passage changes receipt identity", chronologicalNext.validity_receipt_id !== chronologicalBase.validity_receipt_id);
+      check("chronological passage does not change validity result identity", chronologicalNext.validity_result_id === chronologicalBase.validity_result_id);
+      check("chronological passage does not change current dependency identity", chronologicalNext.current_dependency_state_id === chronologicalBase.current_dependency_state_id);
+      check("chronological passage does not change accepted change-set identity", chronologicalNext.accepted_change_set_id === chronologicalBase.accepted_change_set_id);
+      check("chronological passage leaves structural age at 0", chronologicalNext.structural_age === 0);
+
+      state = createInitialState();
+      const unrelatedBase = await buildReceipt();
+      acceptUnrelated();
+      const unrelatedNext = await buildReceipt();
+      check("unrelated accepted change changes receipt identity", unrelatedNext.validity_receipt_id !== unrelatedBase.validity_receipt_id);
+      check("unrelated accepted change preserves validity result identity", unrelatedNext.validity_result_id === unrelatedBase.validity_result_id);
+      check("unrelated accepted change preserves current dependency identity", unrelatedNext.current_dependency_state_id === unrelatedBase.current_dependency_state_id);
+      check("unrelated accepted change changes accepted change-set identity", unrelatedNext.accepted_change_set_id !== unrelatedBase.accepted_change_set_id);
+      check("unrelated accepted change preserves structural age at 0", unrelatedNext.structural_age === 0);
+
+      state = createInitialState();
+      const relevantBase = await buildReceipt();
+      applySupplierBPrice(90);
+      const relevantNext = await buildReceipt();
+      check("relevant preserving change changes current dependency identity", relevantNext.current_dependency_state_id !== relevantBase.current_dependency_state_id);
+      check("relevant preserving change changes validity result identity", relevantNext.validity_result_id !== relevantBase.validity_result_id);
+      check("relevant preserving change changes receipt identity", relevantNext.validity_receipt_id !== relevantBase.validity_receipt_id);
+      check("relevant preserving change records structural age 1", relevantNext.structural_age === 1);
+
+      const recomputedReceiptId = await sha256(receiptSubjectForHash(r1));
+      check("receipt identity reconstructs from its declared subject", recomputedReceiptId === r1.validity_receipt_id);
+
+      const tamperedReceiptSubject = receiptSubjectForHash(r1);
+      tamperedReceiptSubject.claim = tamperedReceiptSubject.claim + " tampered";
+      check("claim-field tamper changes receipt identity", await sha256(tamperedReceiptSubject) !== r1.validity_receipt_id);
+
+      const profileSubject = clone(VALIDITY_PROFILE_SUBJECT);
+      const tamperedProfileSubject = clone(profileSubject);
+      tamperedProfileSubject.validity_invariant.rule += " changed";
+      check("published profile identity reconstructs exactly", await sha256(profileSubject) === EXPECTED_VALIDITY_PROFILE_ID);
+      check("profile tamper changes profile identity", await sha256(tamperedProfileSubject) !== await sha256(profileSubject));
+
+      const tamperedBaseline = clone(baseline);
+      tamperedBaseline.supplier_A.price = 121;
+      check("baseline tamper changes baseline dependency identity", await sha256(tamperedBaseline) !== r1.baseline_dependency_state_id);
+
+      const tamperedCurrent = clone(state.current);
+      tamperedCurrent.supplier_A.price = 121;
+      check("current-state tamper changes current dependency identity", await sha256({ current: tamperedCurrent, conflict: state.conflict }) !== relevantNext.current_dependency_state_id);
+
+      const resultSubject = {
+        claim_id: r1.claim_id,
+        validity_profile_id: r1.validity_profile_id,
+        baseline_dependency_state_id: r1.baseline_dependency_state_id,
+        current_dependency_state_id: r1.current_dependency_state_id,
+        structural_age: r1.structural_age,
+        validity_state: r1.validity_state,
+        witness: r1.witness
+      };
+      const tamperedResultSubject = clone(resultSubject);
+      tamperedResultSubject.structural_age = 99;
+      check("validity-result tamper changes result identity", await sha256(tamperedResultSubject) !== r1.validity_result_id);
+    },
+
+    REGRESSIONS: async check => {
+      state = createInitialState();
+      advanceTime();
+      acceptUnrelated();
+      applySupplierBPrice(90);
+      introduceConflict();
+      state = createInitialState();
+      check("reset restores global STIME", state.globalStime === 42);
+      check("reset restores structural age", state.structuralAge === 0);
+      check("reset restores CURRENT validity", resolveValidity(state).state === "CURRENT");
+      check("reset clears conflict state", state.conflict === null);
+      check("reset clears event ledger", state.events.length === 0);
+      check("reset clears unrelated counter", state.unrelatedCount === 0);
+      check("reset clears duplicate counter", state.duplicateCount === 0);
+      check("reset clears relevant accepted counter", state.relevantAcceptedCount === 0);
+
+      state = createInitialState();
+      replayDuplicate();
+      replayDuplicate();
+      replayDuplicate();
+      check("repeated duplicates leave global STIME unchanged", state.globalStime === 42);
+      check("repeated duplicates leave structural age unchanged", state.structuralAge === 0);
+      check("repeated duplicates increment duplicate counter exactly", state.duplicateCount === 3);
+      check("repeated duplicates preserve CURRENT", resolveValidity(state).state === "CURRENT");
+
+      state = createInitialState();
+      const unrelatedBaselineReceipt = await buildReceipt();
+      acceptUnrelated();
+      acceptUnrelated();
+      acceptUnrelated();
+      const unrelatedRepeatedReceipt = await buildReceipt();
+      check("three unrelated accepted changes advance global STIME by three", state.globalStime === 45);
+      check("three unrelated accepted changes leave structural age at 0", state.structuralAge === 0);
+      check("three unrelated accepted changes increment counter exactly", state.unrelatedCount === 3);
+      check("three unrelated accepted changes preserve CURRENT", resolveValidity(state).state === "CURRENT");
+      check("three unrelated accepted changes preserve dependency identity", unrelatedRepeatedReceipt.current_dependency_state_id === unrelatedBaselineReceipt.current_dependency_state_id);
+
+      state = createInitialState();
+      applySupplierBPrice(90);
+      applySupplierBPrice(90);
+      check("repeated same target price advances global STIME once", state.globalStime === 43);
+      check("repeated same target price advances structural age once", state.structuralAge === 1);
+      check("repeated same target price records one duplicate", state.duplicateCount === 1);
+      check("repeated same target price preserves CURRENT", resolveValidity(state).state === "CURRENT");
+
+      state = createInitialState();
+      introduceConflict();
+      applySupplierBPrice(90);
+      check("conflict blocks later price mutation from advancing global STIME", state.globalStime === 42);
+      check("conflict blocks later price mutation from advancing structural age", state.structuralAge === 0);
+      check("conflict blocks later price mutation from changing Supplier B price", state.current.supplier_B.price === 100);
+      check("conflict remains visible after blocked mutation", resolveValidity(state).state === "CONFLICT");
+      check("blocked mutation is recorded explicitly", state.events[0].classification === "BLOCKED_BY_CONFLICT");
+
+      state = createInitialState();
+      removeRequiredDependency();
+      removeRequiredDependency();
+      check("repeated missing-state action advances global STIME once", state.globalStime === 43);
+      check("repeated missing-state action advances structural age once", state.structuralAge === 1);
+      check("repeated missing-state action records one duplicate", state.duplicateCount === 1);
+      check("repeated missing-state action remains INCOMPLETE", resolveValidity(state).state === "INCOMPLETE");
+
+      state = createInitialState();
+      applySupplierBPrice(150);
+      check("direct invalidating change produces STALE", resolveValidity(state).state === "STALE");
+      check("direct invalidating change produces structural age 1", state.structuralAge === 1);
+      applySupplierBPrice(90);
+      check("later relevant change can restore CURRENT", resolveValidity(state).state === "CURRENT");
+      check("restoring relevant change advances structural age to 2", state.structuralAge === 2);
+
+      state = createInitialState();
+      advanceTime();
+      advanceTime();
+      check("repeated chronological passage accumulates elapsed time", state.chronologicalMinutes === 720);
+      check("repeated chronological passage leaves global STIME unchanged", state.globalStime === 42);
+      check("repeated chronological passage leaves structural age unchanged", state.structuralAge === 0);
+    },
+
+    FEATURE_COVERAGE: async check => {
+      const actions = Array.from(document.querySelectorAll("[data-action]")).map(button => button.dataset.action);
+      check("all eight primary demo actions are present", actions.length === 8);
+      check("chronological action is present", actions.includes("advance-time"));
+      check("unrelated-change action is present", actions.includes("unrelated"));
+      check("duplicate action is present", actions.includes("duplicate"));
+      check("result-preserving action is present", actions.includes("lower-b"));
+      check("result-invalidating action is present", actions.includes("raise-b"));
+      check("conflict action is present", actions.includes("conflict"));
+      check("incomplete-state action is present", actions.includes("missing"));
+      check("reset action is present", actions.includes("reset"));
+      check("receipt download control is present", Boolean(document.getElementById("downloadReceipt")));
+      check("deterministic audit control is present", Boolean(document.getElementById("runAudit")));
+      check("chronological-age metric is present", Boolean(document.getElementById("chronoAge")));
+      check("global-STIME metric is present", Boolean(document.getElementById("globalStime")));
+      check("structural-age metric is present", Boolean(document.getElementById("structuralAge")));
+      check("validity-state metric is present", Boolean(document.getElementById("validityState")));
+      check("dependency table target is present", Boolean(document.getElementById("dependencyRows")));
+      check("structural change ledger target is present", Boolean(document.getElementById("ledgerList")));
+      check("receipt target is present", Boolean(document.getElementById("receiptGrid")));
+      check("witness target is present", Boolean(document.getElementById("witnessText")));
+      check("Shunyaya Framework footer is present", document.querySelector(".footer").textContent.includes("Shunyaya Framework"));
+      check("runAll audit API is present", typeof window.SVR_AUDIT.runAll === "function");
+      check("quick audit API is present", typeof window.SVR_AUDIT.quick === "function");
+      check("regressions audit API is present", typeof window.SVR_AUDIT.regressions === "function");
+      check("coverage audit API is present", typeof window.SVR_AUDIT.coverage === "function");
+      check("inspect audit API is present", typeof window.SVR_AUDIT.inspect === "function");
+      check("last audit API is present", typeof window.SVR_AUDIT.last === "function");
+      check("published validity profile identity is exposed", window.SVRCore.validity_profile_id === EXPECTED_VALIDITY_PROFILE_ID);
+    }
+  });
+
+  const executeAuditGroups = async (groupNames, mode, storeAsFull = false) => {
+    const saved = snapshotForAudit();
+    const groupResults = [];
+    const failed = [];
+
+    try {
+      console.group("SVR AUDIT " + mode + " · " + AUDIT_PROFILE);
+
+      for (const groupName of groupNames) {
+        const tests = [];
+        const check = (name, condition) => {
+          const entry = { group: groupName, name, pass: Boolean(condition) };
+          tests.push(entry);
+          if (!entry.pass) failed.push(entry);
+        };
+
+        await AUDIT_GROUPS[groupName](check);
+
+        const passed = tests.filter(test => test.pass).length;
+        const total = tests.length;
+        const result = {
+          group: groupName,
+          passed,
+          total,
+          failed: tests.filter(test => !test.pass),
+          status: passed === total ? "PASS" : "FAIL"
+        };
+        groupResults.push(result);
+
+        console.group(groupName + " · " + passed + "/" + total + " " + result.status);
+        console.table(tests.map(({ name, pass }) => ({ name, pass })));
+        console.groupEnd();
+      }
+
+      const passed = groupResults.reduce((sum, group) => sum + group.passed, 0);
+      const total = groupResults.reduce((sum, group) => sum + group.total, 0);
+      const result = {
+        profile: AUDIT_PROFILE,
+        version: VERSION,
+        mode,
+        groups: groupResults,
+        passed,
+        total,
+        failed: clone(failed),
+        status: passed === total ? "PASS" : "FAIL"
+      };
+
+      console.log("SVR AUDIT RESULT:", result);
+      console.groupEnd();
+
+      if (storeAsFull) lastFullAuditResult = clone(result);
+      return result;
+    } finally {
+      restoreAuditSnapshot(saved);
+      await render();
+    }
+  };
+
+  const runAll = () =>
+    executeAuditGroups(
+      ["CORE", "TIME_AND_RELEVANCE", "VALIDITY_STATES", "IDENTITY", "REGRESSIONS", "FEATURE_COVERAGE"],
+      "FULL",
+      true
+    );
+
+  const runQuick = () =>
+    executeAuditGroups(
+      ["CORE", "TIME_AND_RELEVANCE", "VALIDITY_STATES"],
+      "QUICK"
+    );
+
+  const runRegressions = () =>
+    executeAuditGroups(
+      ["REGRESSIONS"],
+      "REGRESSIONS"
+    );
+
+  const runCoverage = () =>
+    executeAuditGroups(
+      ["FEATURE_COVERAGE"],
+      "FEATURE_COVERAGE"
+    );
+
+  window.SVRCore = Object.freeze({
+    version: VERSION,
+    core_profile: CORE_PROFILE,
+    profile: PROFILE,
+    validity_profile_id: EXPECTED_VALIDITY_PROFILE_ID,
+    validity_profile_subject: clone(VALIDITY_PROFILE_SUBJECT),
+    audit_profile: AUDIT_PROFILE,
+    claim: CLAIM,
+    baseline: clone(baseline),
+    resolveValidity: snapshot => resolveValidity(clone(snapshot)),
+    canonical,
+    receipt: () => buildReceipt()
+  });
+
+  window.SVR_AUDIT = Object.freeze({
+    runAll,
+    quick: runQuick,
+    regressions: runRegressions,
+    coverage: runCoverage,
+    inspect: () => ({
+      state: clone(state),
+      validity: resolveValidity(state),
+      receipt: clone(latestReceipt)
+    }),
+    last: () => clone(lastFullAuditResult)
+  });
+
+  document.querySelectorAll("[data-action]").forEach(button => {
+    button.addEventListener("click", () => applyAction(button.dataset.action));
+  });
+
+  document.getElementById("downloadReceipt").addEventListener("click", async () => {
+    const receipt = latestReceipt || await buildReceipt();
+    const blob = new Blob([JSON.stringify(receipt, null, 2) + "\n"], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "Structural_Validity_Receipt_v0_3_0.json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById("runAudit").addEventListener("click", async () => {
+    const line = document.getElementById("auditLine");
+    line.className = "audit-line audit-running";
+    line.textContent = "Audit running…";
+    const result = await runAll();
+    line.className = "audit-line " + (result.status === "PASS" ? "audit-pass" : "audit-fail");
+    line.innerHTML = "Audit Result · <strong>" + result.passed + "/" + result.total + " " + result.status + "</strong>";
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

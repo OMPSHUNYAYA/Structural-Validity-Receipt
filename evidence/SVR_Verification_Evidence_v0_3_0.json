@@ -1,0 +1,122 @@
+{
+  "schema": "SVR-VERIFICATION-EVIDENCE-1-D01",
+  "version": "0.3.0",
+  "core_profile": "SVR-CORE-1-D01",
+  "validity_profile_code": "SVR-PROFILE-1-D01",
+  "audit_profile": "SVR-AUDIT-1-D02",
+  "verification_result_profile": "SVR-VERIFICATION-RESULT-1-D01",
+  "corpus_profile": "SVR-CORPUS-1-D01",
+  "bridge_profile": "SVR-BRIDGE-1-D01",
+  "verification_results": [
+    {
+      "surface": "Reference browser demo",
+      "profile": "SVR-AUDIT-1-D02",
+      "result": "PASS",
+      "passed": 156,
+      "total": 156,
+      "details": {
+        "CORE": "15/15 PASS",
+        "TIME_AND_RELEVANCE": "20/20 PASS",
+        "VALIDITY_STATES": "23/23 PASS",
+        "IDENTITY": "34/34 PASS",
+        "REGRESSIONS": "37/37 PASS",
+        "FEATURE_COVERAGE": "27/27 PASS"
+      },
+      "verification_basis": "Observed local execution result."
+    },
+    {
+      "surface": "Python verifier self-test",
+      "profile": "SVR-VERIFICATION-RESULT-1-D01",
+      "result": "PASS",
+      "passed": 22,
+      "total": 22,
+      "details": {
+        "reference_examples_discovered": 5,
+        "third_party_verification": "NOT_CLAIMED"
+      },
+      "verification_basis": "Observed local execution result."
+    },
+    {
+      "surface": "Python verifier conformance corpus",
+      "profile": "SVR-CORPUS-1-D01",
+      "result": "PASS",
+      "passed": 100,
+      "total": 100,
+      "details": {
+        "conforming": "5/5 PASS",
+        "hostile": "12/12 FAIL as expected",
+        "unexpected_acceptance": 0,
+        "third_party_verification": "NOT_CLAIMED"
+      },
+      "verification_basis": "Observed local execution result."
+    },
+    {
+      "surface": "Standalone browser verifier self-test",
+      "profile": "SVR-VERIFICATION-RESULT-1-D01",
+      "result": "PASS",
+      "passed": 14,
+      "total": 14,
+      "details": {
+        "third_party_verification": "NOT_CLAIMED"
+      },
+      "verification_basis": "Observed local execution result."
+    },
+    {
+      "surface": "Standalone verifier reference bundle",
+      "profile": "SVR-VERIFICATION-RESULT-1-D01",
+      "result": "PASS",
+      "passed": 76,
+      "total": 76,
+      "details": {
+        "bundle": "SVR_Example_02_Current_After_Relevant_Change_v0_3_0.json",
+        "validity_state": "CURRENT",
+        "structural_age": 1
+      },
+      "verification_basis": "Observed local execution result."
+    },
+    {
+      "surface": "Standalone browser verifier conformance corpus",
+      "profile": "SVR-CORPUS-1-D01",
+      "result": "PASS",
+      "passed": 100,
+      "total": 100,
+      "details": {
+        "conforming": "5/5 PASS",
+        "hostile": "12/12 FAIL as expected",
+        "unexpected_acceptance": 0,
+        "third_party_verification": "NOT_CLAIMED"
+      },
+      "verification_basis": "Observed local execution result."
+    },
+    {
+      "surface": "Bridge self-test",
+      "profile": "SVR-BRIDGE-SELF-TEST-1-D01",
+      "result": "PASS",
+      "passed": 28,
+      "total": 28,
+      "details": {
+        "third_party_verification": "NOT_CLAIMED"
+      },
+      "verification_basis": "Observed local execution result."
+    },
+    {
+      "surface": "Bridge-generated bundle independent verification",
+      "profile": "SVR-VERIFICATION-RESULT-1-D01",
+      "result": "PASS",
+      "passed": 61,
+      "total": 61,
+      "details": {
+        "verification_path": "Generated bundle checked through independent Python verifier logic.",
+        "third_party_verification": "NOT_CLAIMED"
+      },
+      "verification_basis": "Implementation validation result."
+    }
+  ],
+  "assurance_boundary": {
+    "third_party_verification": "NOT_CLAIMED",
+    "execution_authority": "NONE",
+    "semantic_equivalence_for_bridge": "NOT_ASSUMED",
+    "statement": "These records document deterministic reference checks and bounded verification outcomes. They do not establish factual truth, authenticity, approval, legal validity, safety certification, or execution authority."
+  },
+  "repository_integrity_note": "Exact-byte integrity for the frozen technical surface is represented separately by the root SHA256SUMS.txt. Its declared folder-based checksum scope excludes root-level documentation and the docs/ folder."
+}

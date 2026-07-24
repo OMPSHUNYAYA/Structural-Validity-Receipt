@@ -1,0 +1,211 @@
+{
+  "schema": "SVR-VERIFICATION-BUNDLE-1-D01",
+  "version": "0.3.0",
+  "bundle_profile": "SVR-BUNDLE-1-D01",
+  "claim": {
+    "schema": "SVR-CLAIM-1-D01",
+    "version": "0.3.0",
+    "claim": "Supplier B is the lowest-cost eligible supplier.",
+    "claim_id": "4f87837268057f2faecc011953ce2948145b67c033a3818bc364d9dee066f86e",
+    "validity_profile_code": "SVR-PROFILE-1-D01",
+    "baseline_dependency_state_id": "126c3e7faa8e73f1c642ff58832e4009d946c85886093b93bb8464945a6c2b81",
+    "established_global_stime": 42,
+    "chronological_context": {
+      "established_at": null,
+      "chronological_expiry_rule": null
+    },
+    "authority": {
+      "execution_authority": "NONE"
+    }
+  },
+  "validity_profile": {
+    "schema": "SVR-VALIDITY-PROFILE-1-D01",
+    "version": "0.3.0",
+    "profile_code": "SVR-PROFILE-1-D01",
+    "name": "Supplier Selection Validity",
+    "question": "Does the established result that Supplier B is the lowest-cost eligible supplier still satisfy the declared validity invariant against the current admissible dependency state?",
+    "established_result": "Supplier B is the lowest-cost eligible supplier.",
+    "dependency_closure": {
+      "required_dependencies": [
+        "supplier_A.price",
+        "supplier_A.eligibility",
+        "supplier_B.price",
+        "supplier_B.eligibility",
+        "supplier_C.price",
+        "supplier_C.eligibility"
+      ],
+      "required_dependency_count": 6,
+      "closure_rule": "Only changes affecting declared required dependencies are result-relevant for this profile."
+    },
+    "validity_invariant": {
+      "type": "LOWEST_COST_ELIGIBLE_SUPPLIER",
+      "subject_supplier": "supplier_B",
+      "rule": "Supplier B remains CURRENT iff Supplier B is eligible and no other eligible supplier has a lower current price.",
+      "tie_policy": "CURRENT_IF_NO_ELIGIBLE_SUPPLIER_HAS_STRICTLY_LOWER_PRICE"
+    },
+    "transition_rules": {
+      "chronological_time_only": {
+        "classification": "CHRONOLOGICAL_TIME_ONLY",
+        "accepted_structural_transition": false,
+        "advances_global_stime": false,
+        "advances_structural_age": false
+      },
+      "outside_dependency_closure": {
+        "classification": "OUTSIDE_DEPENDENCY_CLOSURE",
+        "accepted_structural_transition": true,
+        "advances_global_stime": true,
+        "advances_structural_age": false
+      },
+      "exact_duplicate": {
+        "classification": "DUPLICATE",
+        "accepted_structural_transition": false,
+        "advances_global_stime": false,
+        "advances_structural_age": false
+      },
+      "relevant_result_preserving_change": {
+        "classification": "RELEVANT_RESULT_PRESERVING_CHANGE",
+        "accepted_structural_transition": true,
+        "advances_global_stime": true,
+        "advances_structural_age": true,
+        "validity_state_after_re_evaluation": "CURRENT"
+      },
+      "relevant_result_invalidating_change": {
+        "classification": "RELEVANT_RESULT_INVALIDATING_CHANGE",
+        "accepted_structural_transition": true,
+        "advances_global_stime": true,
+        "advances_structural_age": true,
+        "validity_state_after_re_evaluation": "STALE"
+      },
+      "missing_required_current_state": {
+        "classification": "MISSING_REQUIRED_CURRENT_STATE",
+        "accepted_structural_transition": true,
+        "advances_global_stime": true,
+        "advances_structural_age": true,
+        "validity_state_after_re_evaluation": "INCOMPLETE"
+      },
+      "conflicting_change": {
+        "classification": "CONFLICTING_CHANGE",
+        "accepted_structural_transition": false,
+        "advances_global_stime": false,
+        "advances_structural_age": false,
+        "validity_state_after_re_evaluation": "CONFLICT"
+      }
+    },
+    "result_states": [
+      "CURRENT",
+      "STALE",
+      "INCOMPLETE",
+      "CONFLICT",
+      "UNSUPPORTED"
+    ],
+    "resolution_rules": {
+      "conflict_precedence": "CONFLICT",
+      "missing_required_dependency_precedence_after_conflict_check": "INCOMPLETE",
+      "current_rule": "If no conflict or missing required dependency exists, evaluate the validity invariant against the current dependency state.",
+      "stale_rule": "STALE is returned when the established result no longer satisfies the validity invariant.",
+      "structural_age_rule": "Structural age counts accepted result-relevant transitions since the baseline and is not itself a validity state.",
+      "result_preservation_rule": "structural_age > 0 does not automatically imply STALE."
+    },
+    "witness_rules": {
+      "current": "Record why the established result still satisfies the validity invariant.",
+      "stale": "Identify the current lower-cost eligible supplier and the current Supplier B price.",
+      "conflict": "Identify the dependency carrying incompatible current evidence and withhold a forced validity result.",
+      "incomplete": "Identify each missing required current dependency."
+    },
+    "authority_boundary": {
+      "execution_authority": "NONE",
+      "claims": [
+        "Structural validity is not factual truth.",
+        "Structural validity is not authenticity.",
+        "Structural validity is not approval.",
+        "Structural validity is not legal validity.",
+        "Structural validity is not safety certification.",
+        "Structural validity is not execution authority."
+      ]
+    },
+    "limitations": [
+      "This profile is bounded to the three-supplier reference demonstration.",
+      "It does not establish whether the original supplier data is factually correct or authentic.",
+      "It does not authorize purchasing, payment, contracting, or any other execution.",
+      "It does not claim that elapsed time is irrelevant where a separate chronological rule applies.",
+      "It does not define a universal supplier-selection policy."
+    ],
+    "validity_profile_id": "5b175723236bf87615f842c559036fa10058b82fb229017a8d6910622746b426",
+    "identity_rule": "validity_profile_id = SHA256(canonical(profile_subject_without_validity_profile_id_and_identity_rule))"
+  },
+  "baseline_dependency_state": {
+    "supplier_A": {
+      "price": 120,
+      "eligible": true
+    },
+    "supplier_B": {
+      "price": 100,
+      "eligible": true
+    },
+    "supplier_C": {
+      "price": 130,
+      "eligible": true
+    }
+  },
+  "current_dependency_state": {
+    "supplier_A": {
+      "price": 120,
+      "eligible": true
+    },
+    "supplier_B": {
+      "price": 100,
+      "eligible": true
+    },
+    "supplier_C": {
+      "price": 130,
+      "eligible": null
+    }
+  },
+  "transitions": [
+    {
+      "schema": "SVR-TRANSITION-1-D01",
+      "version": "0.3.0",
+      "transition_id": "SVR-T-0004",
+      "classification": "MISSING_REQUIRED_CURRENT_STATE",
+      "dependency": "supplier_C.eligibility",
+      "before": true,
+      "after": null,
+      "note": "Supplier C eligibility was withheld from the current dependency state.",
+      "accepted": true,
+      "relevant": true,
+      "global_stime_before": 42,
+      "global_stime_after": 43,
+      "structural_age_before": 0,
+      "structural_age_after": 1
+    }
+  ],
+  "receipt": {
+    "schema": "SVR-RECEIPT-1-D01",
+    "version": "0.3.0",
+    "core_profile": "SVR-CORE-1-D01",
+    "claim": "Supplier B is the lowest-cost eligible supplier.",
+    "claim_id": "4f87837268057f2faecc011953ce2948145b67c033a3818bc364d9dee066f86e",
+    "validity_profile_id": "5b175723236bf87615f842c559036fa10058b82fb229017a8d6910622746b426",
+    "baseline_dependency_state_id": "126c3e7faa8e73f1c642ff58832e4009d946c85886093b93bb8464945a6c2b81",
+    "current_dependency_state_id": "91890afea41821f7d972ff91373cf6e4306a12cd06b9e7f2d3b628ff41700adc",
+    "structural_age": 1,
+    "validity_state": "INCOMPLETE",
+    "witness": "Missing dependency: supplier_C.eligibility.",
+    "validity_result_id": "163465da818c7a5a844a3569b6850dd07abc50daadb72ddd63fd3d7711b5eb0c",
+    "baseline_global_stime": 42,
+    "current_global_stime": 43,
+    "chronological_age_minutes": 0,
+    "accepted_global_transitions_since_establishment": 1,
+    "accepted_result_relevant_transitions": 1,
+    "unrelated_changes_ignored": 0,
+    "duplicates_ignored": 0,
+    "conflict": null,
+    "accepted_change_set_id": "7b4bf8d9d2f0d6676fef87035cc566dc8ad84ae73dd0a0cba3fafbcfb1ec1e47",
+    "validity_receipt_id": "713c3189bbd49f29be7de566e2233dd0eae08e842d806c5c6896b191dd8243f9"
+  },
+  "limitations": [
+    "This reference example is bounded to the supplier-selection validity profile.",
+    "The bundle demonstrates structural validity reconstruction and carries no execution authority."
+  ],
+  "bundle_id": "3a948cb346f28b7e130c7bcb5f2b9fa6648bbced6ef0171df288f16f0a8e1829"
+}

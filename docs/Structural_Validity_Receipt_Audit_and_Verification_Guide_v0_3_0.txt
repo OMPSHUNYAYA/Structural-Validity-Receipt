@@ -1,0 +1,1099 @@
+STRUCTURAL VALIDITY RECEIPT
+AUDIT AND VERIFICATION GUIDE v0.3.0
+
+Shunyaya Framework
+
+
+1. PURPOSE
+
+This guide describes how to audit and verify the Structural Validity Receipt (SVR) v0.3.0 reference implementation.
+
+It covers:
+
+- the browser reference demonstration;
+- the independent Python verifier;
+- the standalone browser verifier;
+- the reference examples;
+- the conformance corpus;
+- the bridge implementation;
+- interpretation of verification results;
+- current recorded reference results.
+
+The guide assumes commands are run from the repository root.
+
+
+2. VERIFICATION SURFACES
+
+SVR v0.3.0 currently exposes four principal verification surfaces.
+
+Reference browser demonstration
+
+File:
+demo/Structural_Validity_Receipt_Reference_Demo_v0_3_0.html
+
+Purpose:
+Exercises the interactive structural validity model and its grouped permanent audit.
+
+Independent Python verifier
+
+File:
+verify/Structural_Validity_Receipt_Verifier_v0_3_0.py
+
+Purpose:
+Independently reconstructs and verifies SVR verification bundles and the conformance corpus.
+
+Standalone browser verifier
+
+File:
+verify/Structural_Validity_Receipt_Standalone_Verifier_v0_3_0.html
+
+Purpose:
+Provides a local browser-based verification path for individual bundles and the full conformance corpus.
+
+Bridge
+
+File:
+bridge/Structural_Validity_Receipt_Bridge_v0_3_0.py
+
+Purpose:
+Constructs bounded SVR verification bundles while preserving source origin and the declared bridge authority boundary.
+
+
+3. IMPORTANT RESULT DISTINCTION
+
+Verification status and validity state are different concepts.
+
+A verifier may return:
+
+verification_status = PASS
+
+while the reconstructed validity state is:
+
+STALE
+
+CONFLICT
+
+or
+
+INCOMPLETE
+
+This means the bundle was structurally consistent and the verifier successfully reconstructed the declared non-CURRENT result.
+
+Likewise, a hostile corpus vector is expected to fail verification.
+
+For a hostile corpus vector:
+
+expected verification status = FAIL
+
+observed verification status = FAIL
+
+corpus vector status = PASS
+
+The corpus vector passes because the verifier correctly rejected it.
+
+
+4. REFERENCE BROWSER DEMONSTRATION
+
+Open:
+
+demo/Structural_Validity_Receipt_Reference_Demo_v0_3_0.html
+
+The demonstration exposes the bounded supplier-selection validity model.
+
+The principal displayed dimensions are:
+
+Chronological Age
+
+Global STIME
+
+Structural Age
+
+Current Validity
+
+The interactive actions exercise chronological progression, unrelated structural change, duplicate replay, result-preserving relevant change, result-invalidating relevant change, conflict, incomplete state, and reset behavior.
+
+
+5. RUNNING THE FULL BROWSER DEMO AUDIT
+
+Open browser developer tools and run:
+
+await SVR_AUDIT.runAll()
+
+Current recorded reference result:
+
+156/156 PASS
+
+Current grouped result:
+
+CORE
+15/15 PASS
+
+TIME_AND_RELEVANCE
+20/20 PASS
+
+VALIDITY_STATES
+23/23 PASS
+
+IDENTITY
+34/34 PASS
+
+REGRESSIONS
+37/37 PASS
+
+FEATURE_COVERAGE
+27/27 PASS
+
+
+6. BROWSER DEMO QUICK AUDIT
+
+Run:
+
+await SVR_AUDIT.quick()
+
+This runs the compact audit path exposed by the reference demonstration.
+
+Use the returned object as the source of truth for the current quick-audit result.
+
+
+7. BROWSER DEMO REGRESSION AUDIT
+
+Run:
+
+await SVR_AUDIT.regressions()
+
+This runs the dedicated permanent regression group.
+
+The current full audit includes:
+
+REGRESSIONS
+37/37 PASS
+
+
+8. BROWSER DEMO FEATURE COVERAGE AUDIT
+
+Run:
+
+await SVR_AUDIT.coverage()
+
+This runs the dedicated feature-coverage group.
+
+The current full audit includes:
+
+FEATURE_COVERAGE
+27/27 PASS
+
+
+9. INSPECTING THE CURRENT DEMO STATE
+
+Run:
+
+SVR_AUDIT.inspect()
+
+The returned object includes:
+
+state
+
+validity
+
+receipt
+
+This is useful for inspecting the currently active demonstration state after one or more actions.
+
+
+10. READING THE LAST FULL DEMO AUDIT
+
+Run:
+
+SVR_AUDIT.last()
+
+This returns the most recent full audit result produced by:
+
+await SVR_AUDIT.runAll()
+
+
+11. REFERENCE DEMO CORE API
+
+The reference implementation also exposes:
+
+SVRCore
+
+Useful fields and functions include:
+
+SVRCore.version
+
+SVRCore.core_profile
+
+SVRCore.profile
+
+SVRCore.validity_profile_id
+
+SVRCore.validity_profile_subject
+
+SVRCore.audit_profile
+
+SVRCore.claim
+
+SVRCore.baseline
+
+SVRCore.resolveValidity(...)
+
+SVRCore.canonical(...)
+
+SVRCore.receipt()
+
+These APIs are useful for inspection and bounded implementation testing.
+
+
+12. DEMO BEHAVIOR CHECKS
+
+The reference demonstration should preserve the following behaviors.
+
+Chronological time only
+
+Expected:
+
+chronological age increases
+
+global STIME unchanged
+
+structural age unchanged
+
+validity remains based on current dependency structure
+
+Unrelated accepted change
+
+Expected:
+
+global STIME increases
+
+structural age unchanged
+
+validity remains based on the unchanged declared dependency closure
+
+Exact duplicate
+
+Expected:
+
+global STIME unchanged
+
+structural age unchanged
+
+no new accepted progression
+
+Relevant result-preserving change
+
+Reference action:
+
+Supplier B price 100 -> 90
+
+Expected:
+
+global STIME increases
+
+structural age increases
+
+validity remains CURRENT
+
+Relevant result-invalidating change
+
+Reference action:
+
+Supplier B price 100 -> 150
+
+Expected:
+
+global STIME increases
+
+structural age increases
+
+validity becomes STALE
+
+Conflict
+
+Expected:
+
+validity becomes CONFLICT
+
+accepted current dependency value is not silently overwritten
+
+global STIME does not advance for the unadmitted conflicting evidence
+
+structural age does not advance
+
+Missing required dependency
+
+Expected:
+
+validity becomes INCOMPLETE
+
+global STIME increases
+
+structural age increases
+
+
+13. RESET CHECK
+
+After exercising the demonstration, use the Reset Demonstration action.
+
+Expected baseline:
+
+Global STIME = 42
+
+Structural Age = 0
+
+Chronological Age = 0
+
+Validity = CURRENT
+
+No active conflict
+
+Empty event ledger
+
+Zero unrelated-change count
+
+Zero duplicate count
+
+Zero result-relevant accepted-change count
+
+
+14. INDEPENDENT PYTHON VERIFIER
+
+The independent verifier is:
+
+verify/Structural_Validity_Receipt_Verifier_v0_3_0.py
+
+It uses the Python standard library and can be run from the repository root.
+
+
+15. PYTHON VERIFIER SELF-TEST
+
+Run:
+
+python verify\Structural_Validity_Receipt_Verifier_v0_3_0.py --self-test
+
+Current recorded repository result:
+
+22/22 PASS
+
+Reference examples discovered:
+
+5
+
+Third-party verification:
+
+NOT_CLAIMED
+
+
+16. VERIFYING ONE BUNDLE
+
+Run:
+
+python verify\Structural_Validity_Receipt_Verifier_v0_3_0.py --bundle examples\SVR_Example_02_Current_After_Relevant_Change_v0_3_0.json
+
+This case demonstrates:
+
+validity state = CURRENT
+
+structural age = 1
+
+The important structural result is:
+
+relevant accepted change occurred
+
+and
+
+the established result remained CURRENT
+
+
+17. MACHINE-READABLE PYTHON VERIFIER OUTPUT
+
+Add:
+
+--json
+
+Example:
+
+python verify\Structural_Validity_Receipt_Verifier_v0_3_0.py --bundle examples\SVR_Example_02_Current_After_Relevant_Change_v0_3_0.json --json
+
+The verifier then prints a machine-readable result object.
+
+
+18. VERIFYING ALL REFERENCE EXAMPLES
+
+Run:
+
+python verify\Structural_Validity_Receipt_Verifier_v0_3_0.py --examples-dir examples
+
+The verifier discovers files matching the reference example pattern and checks each bundle independently.
+
+The current reference example set contains five conforming bundles.
+
+
+19. REFERENCE EXAMPLE EXPECTATIONS
+
+Example 1
+
+File:
+SVR_Example_01_Current_Baseline_v0_3_0.json
+
+Expected validity:
+CURRENT
+
+Expected structural age:
+0
+
+
+Example 2
+
+File:
+SVR_Example_02_Current_After_Relevant_Change_v0_3_0.json
+
+Expected validity:
+CURRENT
+
+Expected structural age:
+1
+
+
+Example 3
+
+File:
+SVR_Example_03_Stale_After_Invalidating_Change_v0_3_0.json
+
+Expected validity:
+STALE
+
+Expected structural age:
+1
+
+
+Example 4
+
+File:
+SVR_Example_04_Conflict_v0_3_0.json
+
+Expected validity:
+CONFLICT
+
+Expected structural age:
+0
+
+
+Example 5
+
+File:
+SVR_Example_05_Incomplete_v0_3_0.json
+
+Expected validity:
+INCOMPLETE
+
+Expected structural age:
+1
+
+
+20. PYTHON CONFORMANCE CORPUS VERIFICATION
+
+Run:
+
+python verify\Structural_Validity_Receipt_Verifier_v0_3_0.py --corpus corpus
+
+Current recorded result:
+
+Corpus checks:
+100/100 PASS
+
+Conforming:
+5/5 PASS
+
+Hostile:
+12/12 FAIL as expected
+
+Unexpected acceptance:
+0
+
+Third-party verification:
+NOT_CLAIMED
+
+
+21. CORPUS INTERPRETATION
+
+The corpus contains:
+
+5 conforming vectors
+
+12 hostile vectors
+
+The expected outcome is not:
+
+17/17 bundles accepted
+
+The expected outcome is:
+
+all conforming bundles accepted
+
+all hostile bundles rejected
+
+Therefore the successful corpus condition is:
+
+5/5 conforming PASS
+
+12/12 hostile FAIL as expected
+
+unexpected acceptance = 0
+
+
+22. HOSTILE CORPUS COVERAGE
+
+The current hostile corpus exercises:
+
+Claim text tamper
+
+Profile rule tamper
+
+Baseline state tamper
+
+Current state tamper
+
+Structural age mismatch
+
+Validity state mismatch
+
+Receipt identity tamper
+
+Bundle identity tamper
+
+Transition classification contradiction
+
+Duplicate advancing progression
+
+Conflict forced as accepted progression
+
+Incomplete structure forced to CURRENT
+
+
+23. UNEXPECTED ACCEPTANCE
+
+Unexpected acceptance is the most important hostile-corpus failure indicator.
+
+Expected:
+
+unexpected_acceptance = 0
+
+A value greater than zero means at least one hostile vector was accepted by the verifier when it should have been rejected.
+
+
+24. STANDALONE BROWSER VERIFIER
+
+Open:
+
+verify/Structural_Validity_Receipt_Standalone_Verifier_v0_3_0.html
+
+The verifier supports:
+
+- individual bundle loading;
+- drag-and-drop bundle loading;
+- direct bundle verification;
+- self-test;
+- local corpus-folder loading;
+- corpus verification;
+- detailed check results;
+- machine-readable result download.
+
+
+25. STANDALONE VERIFIER SELF-TEST
+
+Use the visible:
+
+Run Verifier Self-Test
+
+button.
+
+The current recorded result is:
+
+14/14 PASS
+
+The same path is available from the browser console:
+
+await SVR_VERIFY_AUDIT.runAll()
+
+or:
+
+await SVR_VERIFY_AUDIT.quick()
+
+
+26. VERIFYING ONE BUNDLE IN THE STANDALONE VERIFIER
+
+Use:
+
+Choose Bundle JSON
+
+Select a reference example such as:
+
+examples/SVR_Example_02_Current_After_Relevant_Change_v0_3_0.json
+
+Then select:
+
+Verify Loaded Bundle
+
+The current recorded result for this example is:
+
+76/76 PASS
+
+Validity State:
+CURRENT
+
+Structural Age:
+1
+
+Expected Case:
+PASS
+
+
+27. STANDALONE CORPUS VERIFICATION
+
+Use:
+
+Choose Corpus Folder
+
+Select the entire:
+
+corpus
+
+folder.
+
+The current corpus folder contains:
+
+19 files
+
+including:
+
+5 conforming vectors
+
+12 hostile vectors
+
+1 corpus manifest
+
+1 corpus guide
+
+Then select:
+
+Verify Loaded Corpus
+
+Current recorded result:
+
+100/100 PASS
+
+Conforming:
+5/5 PASS
+
+Hostile:
+12/12 FAIL as expected
+
+Unexpected acceptance:
+0
+
+
+28. STANDALONE CORPUS CONSOLE API
+
+After loading the corpus folder, run:
+
+await SVR_VERIFY_AUDIT.corpus()
+
+This returns the corpus verification result.
+
+
+29. INSPECTING THE STANDALONE VERIFIER
+
+Run:
+
+SVR_VERIFY_AUDIT.inspect()
+
+The returned object may include:
+
+loaded_file
+
+loaded_bundle
+
+loaded_corpus_file_count
+
+loaded_corpus_manifest
+
+latest_corpus_result
+
+latest_result
+
+
+30. STANDALONE VERIFIER CORE API
+
+The browser verifier exposes:
+
+SVRVerifier
+
+Useful fields and functions include:
+
+SVRVerifier.version
+
+SVRVerifier.result_profile
+
+SVRVerifier.validity_profile_id
+
+SVRVerifier.verify(...)
+
+SVRVerifier.verifyCorpusFiles(...)
+
+SVRVerifier.selfTest()
+
+SVRVerifier.canonical(...)
+
+SVRVerifier.sha256(...)
+
+
+31. BRIDGE SELF-TEST
+
+Run:
+
+python bridge\Structural_Validity_Receipt_Bridge_v0_3_0.py --self-test
+
+Current recorded result:
+
+28/28 PASS
+
+Third-party verification:
+
+NOT_CLAIMED
+
+
+32. BRIDGE MACHINE-READABLE SELF-TEST
+
+Run:
+
+python bridge\Structural_Validity_Receipt_Bridge_v0_3_0.py --self-test --json
+
+This prints the self-test result as machine-readable JSON.
+
+
+33. BRIDGING A SOURCE INPUT
+
+The bridge accepts a bounded bridge input JSON.
+
+Run:
+
+python bridge\Structural_Validity_Receipt_Bridge_v0_3_0.py --input source.json --output bridged_result.json
+
+The output contains:
+
+- bridge result;
+- verification bundle;
+- bridge receipt;
+- preserved origin class;
+- semantic equivalence declaration.
+
+
+34. WRITING ONLY THE GENERATED VERIFICATION BUNDLE
+
+Run:
+
+python bridge\Structural_Validity_Receipt_Bridge_v0_3_0.py --input source.json --bundle-out generated_bundle.json
+
+The resulting bundle can then be passed to the independent verifier:
+
+python verify\Structural_Validity_Receipt_Verifier_v0_3_0.py --bundle generated_bundle.json
+
+
+35. BRIDGE AUTHORITY CHECK
+
+Every conforming bridge result should preserve:
+
+origin_class =
+NATIVE
+or
+DERIVED
+or
+WRAPPED
+
+and:
+
+semantic_equivalence = NOT_ASSUMED
+
+and:
+
+execution_authority = NONE
+
+The bridge should refuse any attempt to escalate semantic equivalence within the current bounded profile.
+
+
+36. BRIDGE REFUSAL CHECKS
+
+The current bridge self-test includes refusal coverage for:
+
+unsupported origin class
+
+semantic equivalence escalation
+
+unsupported claim
+
+malformed baseline state
+
+The bridge implementation also validates transition semantics and bounded progression consistency.
+
+
+37. RECOMMENDED FULL VERIFICATION SEQUENCE
+
+For a complete local verification pass, run the following sequence.
+
+Step 1
+
+Open the reference browser demonstration and run:
+
+await SVR_AUDIT.runAll()
+
+Expected current reference result:
+
+156/156 PASS
+
+
+Step 2
+
+Run:
+
+python verify\Structural_Validity_Receipt_Verifier_v0_3_0.py --self-test
+
+Expected current reference result:
+
+22/22 PASS
+
+
+Step 3
+
+Run:
+
+python verify\Structural_Validity_Receipt_Verifier_v0_3_0.py --examples-dir examples
+
+Expected:
+
+all five reference examples verify successfully
+
+
+Step 4
+
+Run:
+
+python verify\Structural_Validity_Receipt_Verifier_v0_3_0.py --corpus corpus
+
+Expected current reference result:
+
+100/100 PASS
+
+5/5 conforming PASS
+
+12/12 hostile FAIL as expected
+
+unexpected acceptance 0
+
+
+Step 5
+
+Open the standalone browser verifier and run:
+
+Run Verifier Self-Test
+
+Expected current reference result:
+
+14/14 PASS
+
+
+Step 6
+
+Load:
+
+SVR_Example_02_Current_After_Relevant_Change_v0_3_0.json
+
+Expected current recorded result:
+
+76/76 PASS
+
+CURRENT
+
+structural age 1
+
+
+Step 7
+
+Load the complete corpus folder into the standalone verifier.
+
+Expected current reference result:
+
+100/100 PASS
+
+5/5 conforming PASS
+
+12/12 hostile FAIL as expected
+
+unexpected acceptance 0
+
+
+Step 8
+
+Run:
+
+python bridge\Structural_Validity_Receipt_Bridge_v0_3_0.py --self-test
+
+Expected current reference result:
+
+28/28 PASS
+
+
+38. PASS CRITERIA
+
+The strongest current local reference verification state is reached when:
+
+Reference demo:
+156/156 PASS
+
+Python verifier self-test:
+22/22 PASS
+
+Python corpus:
+100/100 PASS
+
+Standalone verifier self-test:
+14/14 PASS
+
+Standalone reference bundle:
+76/76 PASS
+
+Standalone corpus:
+100/100 PASS
+
+Bridge:
+28/28 PASS
+
+Corpus unexpected acceptance:
+0
+
+
+39. FAILURE INTERPRETATION
+
+A failed check should be investigated according to the surface where it occurred.
+
+Reference demo failure
+
+May indicate:
+
+- resolver behavior regression;
+- incorrect structural progression;
+- invalid state transition;
+- identity regression;
+- missing feature behavior;
+- known regression recurrence.
+
+Bundle verification failure
+
+May indicate:
+
+- malformed bundle;
+- unsupported profile;
+- claim mismatch;
+- state reconstruction mismatch;
+- progression mismatch;
+- validity mismatch;
+- witness mismatch;
+- identity mismatch.
+
+Corpus failure
+
+May indicate:
+
+- conforming vector unexpectedly rejected;
+- hostile vector unexpectedly accepted;
+- corpus manifest inconsistency;
+- corpus file mismatch;
+- verifier regression.
+
+Bridge failure
+
+May indicate:
+
+- unsupported input;
+- malformed baseline;
+- contradictory transition semantics;
+- invalid origin class;
+- authority-boundary violation.
+
+
+40. BROWSER LOCAL-FILE NOTE
+
+When the HTML files are opened directly from a local file path, some browsers may display a console warning related to local file origin behavior.
+
+The presence of such a warning is not itself an SVR verification failure.
+
+Use the actual audit and verification results as the bounded implementation signal.
+
+Any browser operation that genuinely fails must still be investigated normally.
+
+
+41. DETERMINISTIC REPEAT CHECK
+
+Important verification commands may be run more than once.
+
+The same unchanged bounded input should produce the same bounded result.
+
+Examples include:
+
+- repeated verifier self-test;
+- repeated verification of the same bundle;
+- repeated corpus verification;
+- repeated bridge construction from the same canonical input.
+
+A repeat mismatch should be treated as a determinism regression.
+
+
+42. REFERENCE RESULT BOUNDARY
+
+The recorded PASS totals in this guide describe observed results for the current v0.3.0 reference files.
+
+They are not third-party certification.
+
+Current declaration:
+
+third_party_verification = NOT_CLAIMED
+
+
+43. AUTHORITY BOUNDARY
+
+Successful verification does not establish:
+
+- factual truth;
+- authenticity;
+- approval;
+- legal validity;
+- regulatory compliance;
+- safety certification;
+- execution authority.
+
+The current reference model declares:
+
+execution_authority = NONE
+
+
+44. CORE VERIFICATION PRINCIPLE
+
+The verifier does not ask only:
+
+How old is this result?
+
+It reconstructs:
+
+what accepted result-relevant structure changed
+
+how much claim-specific structural age accumulated
+
+what the current admissible dependency state is
+
+whether the established result still satisfies the declared validity invariant
+
+The central verification relationship remains:
+
+structural age tells how much relevant accepted change occurred
+
+structural validity tells whether the established result survived that change

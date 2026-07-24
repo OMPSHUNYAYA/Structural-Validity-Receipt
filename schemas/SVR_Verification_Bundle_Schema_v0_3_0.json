@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:shunyaya:svr:schema:verification-bundle:1-d01",
+  "title": "Structural Validity Receipt Verification Bundle Schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "bundle_profile",
+    "claim",
+    "validity_profile",
+    "baseline_dependency_state",
+    "current_dependency_state",
+    "transitions",
+    "receipt",
+    "bundle_id"
+  ],
+  "properties": {
+    "schema": {
+      "const": "SVR-VERIFICATION-BUNDLE-1-D01"
+    },
+    "version": {
+      "const": "0.3.0"
+    },
+    "bundle_profile": {
+      "const": "SVR-BUNDLE-1-D01"
+    },
+    "claim": {
+      "$ref": "SVR_Claim_Schema_v0_3_0.json"
+    },
+    "validity_profile": {
+      "$ref": "SVR_Validity_Profile_Schema_v0_3_0.json"
+    },
+    "baseline_dependency_state": {
+      "$ref": "SVR_Dependency_State_Schema_v0_3_0.json"
+    },
+    "current_dependency_state": {
+      "$ref": "SVR_Dependency_State_Schema_v0_3_0.json"
+    },
+    "transitions": {
+      "type": "array",
+      "items": {
+        "$ref": "SVR_Transition_Schema_v0_3_0.json"
+      }
+    },
+    "receipt": {
+      "$ref": "SVR_Validity_Receipt_Schema_v0_3_0.json"
+    },
+    "bundle_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}

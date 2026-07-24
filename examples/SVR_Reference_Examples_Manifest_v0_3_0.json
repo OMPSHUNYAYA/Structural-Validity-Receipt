@@ -1,0 +1,50 @@
+{
+  "schema": "SVR-REFERENCE-EXAMPLES-MANIFEST-1-D01",
+  "version": "0.3.0",
+  "case_count": 5,
+  "validity_profile_id": "5b175723236bf87615f842c559036fa10058b82fb229017a8d6910622746b426",
+  "cases": [
+    {
+      "case_id": "SVR-EXAMPLE-01",
+      "relative_path": "examples/SVR_Example_01_Current_Baseline_v0_3_0.json",
+      "expected_validity_state": "CURRENT",
+      "expected_structural_age": 0,
+      "bundle_id": "e12f250d0ddb7cd8291f4d630a67c89ff693f47bbec54fc9a2a4222285833c00",
+      "validity_receipt_id": "68cc074a5185830720bff7a64fc59faaeb98ab7154e8026527e97a643be9f502"
+    },
+    {
+      "case_id": "SVR-EXAMPLE-02",
+      "relative_path": "examples/SVR_Example_02_Current_After_Relevant_Change_v0_3_0.json",
+      "expected_validity_state": "CURRENT",
+      "expected_structural_age": 1,
+      "bundle_id": "2788637b508d347e5aaa345ed59ada6d9ad3aa321f5bf63cdad2ba8745a90e56",
+      "validity_receipt_id": "0e3f5348a0ab264f03462219338b359ccdee7177a69b9cfd06a2dd78070388d3"
+    },
+    {
+      "case_id": "SVR-EXAMPLE-03",
+      "relative_path": "examples/SVR_Example_03_Stale_After_Invalidating_Change_v0_3_0.json",
+      "expected_validity_state": "STALE",
+      "expected_structural_age": 1,
+      "bundle_id": "0ad460f03d082868cad1f19c275df748276224d3a97e6d55cb296b361fff91ef",
+      "validity_receipt_id": "e13e79dfd43b17fdac73f6aa61151617ae339f68b630cf914db6e2f5cca0ad42"
+    },
+    {
+      "case_id": "SVR-EXAMPLE-04",
+      "relative_path": "examples/SVR_Example_04_Conflict_v0_3_0.json",
+      "expected_validity_state": "CONFLICT",
+      "expected_structural_age": 0,
+      "bundle_id": "5af17e648b4e6309a37172d4c301ba2f85695f521453e7ce00230ff092c5a1b6",
+      "validity_receipt_id": "4a79450e3f81ae7ccbe341ff6dd8845b50ece74e38e41e27c594b66647630354"
+    },
+    {
+      "case_id": "SVR-EXAMPLE-05",
+      "relative_path": "examples/SVR_Example_05_Incomplete_v0_3_0.json",
+      "expected_validity_state": "INCOMPLETE",
+      "expected_structural_age": 1,
+      "bundle_id": "3a948cb346f28b7e130c7bcb5f2b9fa6648bbced6ef0171df288f16f0a8e1829",
+      "validity_receipt_id": "713c3189bbd49f29be7de566e2233dd0eae08e842d806c5c6896b191dd8243f9"
+    }
+  ],
+  "reference_examples_manifest_id": "7efab655f890e3de289641c6b7c10eed0d498f64a0059e6720c373d46f219863",
+  "identity_rule": "reference_examples_manifest_id = SHA256(canonical(manifest_subject_without_reference_examples_manifest_id_and_identity_rule))"
+}

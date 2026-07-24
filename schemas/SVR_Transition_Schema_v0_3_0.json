@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:shunyaya:svr:schema:transition:1-d01",
+  "title": "Structural Validity Receipt Transition Schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "transition_id",
+    "classification",
+    "accepted",
+    "relevant",
+    "global_stime_before",
+    "global_stime_after",
+    "structural_age_before",
+    "structural_age_after"
+  ],
+  "properties": {
+    "schema": {
+      "const": "SVR-TRANSITION-1-D01"
+    },
+    "version": {
+      "const": "0.3.0"
+    },
+    "transition_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "classification": {
+      "enum": [
+        "CHRONOLOGICAL_TIME_ONLY",
+        "OUTSIDE_DEPENDENCY_CLOSURE",
+        "DUPLICATE",
+        "RELEVANT_RESULT_PRESERVING_CHANGE",
+        "RELEVANT_RESULT_INVALIDATING_CHANGE",
+        "MISSING_REQUIRED_CURRENT_STATE",
+        "CONFLICTING_CHANGE",
+        "DUPLICATE_CONFLICT_EVIDENCE",
+        "BLOCKED_BY_CONFLICT"
+      ]
+    },
+    "dependency": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "before": {},
+    "after": {},
+    "note": {
+      "type": "string"
+    },
+    "accepted": {
+      "type": "boolean"
+    },
+    "relevant": {
+      "type": "boolean"
+    },
+    "global_stime_before": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "global_stime_after": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "structural_age_before": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "structural_age_after": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

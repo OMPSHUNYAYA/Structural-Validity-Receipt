@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:shunyaya:svr:schema:receipt:1-d01",
+  "title": "Structural Validity Receipt Schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "core_profile",
+    "claim",
+    "claim_id",
+    "validity_profile_id",
+    "baseline_dependency_state_id",
+    "current_dependency_state_id",
+    "structural_age",
+    "validity_state",
+    "witness",
+    "validity_result_id",
+    "baseline_global_stime",
+    "current_global_stime",
+    "chronological_age_minutes",
+    "accepted_global_transitions_since_establishment",
+    "accepted_result_relevant_transitions",
+    "unrelated_changes_ignored",
+    "duplicates_ignored",
+    "conflict",
+    "accepted_change_set_id",
+    "validity_receipt_id"
+  ],
+  "properties": {
+    "schema": {
+      "const": "SVR-RECEIPT-1-D01"
+    },
+    "version": {
+      "const": "0.3.0"
+    },
+    "core_profile": {
+      "const": "SVR-CORE-1-D01"
+    },
+    "claim": {
+      "type": "string",
+      "minLength": 1
+    },
+    "claim_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "validity_profile_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "baseline_dependency_state_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "current_dependency_state_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "structural_age": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "validity_state": {
+      "enum": [
+        "CURRENT",
+        "STALE",
+        "INCOMPLETE",
+        "CONFLICT",
+        "UNSUPPORTED"
+      ]
+    },
+    "witness": {
+      "type": "string",
+      "minLength": 1
+    },
+    "validity_result_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "baseline_global_stime": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "current_global_stime": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "chronological_age_minutes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "accepted_global_transitions_since_establishment": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "accepted_result_relevant_transitions": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "unrelated_changes_ignored": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "duplicates_ignored": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "conflict": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "dependency",
+            "accepted",
+            "conflicting"
+          ],
+          "properties": {
+            "dependency": {
+              "type": "string",
+              "minLength": 1
+            },
+            "accepted": {},
+            "conflicting": {}
+          }
+        }
+      ]
+    },
+    "accepted_change_set_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "validity_receipt_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

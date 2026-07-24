@@ -1,0 +1,1112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Structural Validity Receipt Standalone Verifier v0.3.0</title>
+<style>
+:root{
+  --bg:#eef3f2;
+  --panel:#ffffff;
+  --panel-soft:#f7faf9;
+  --ink:#17302b;
+  --muted:#657873;
+  --line:#d5e0dd;
+  --accent:#1e6a59;
+  --accent-soft:#e5f1ee;
+  --good:#176b45;
+  --good-soft:#e8f5ed;
+  --bad:#9a3131;
+  --bad-soft:#faecec;
+  --warn:#8a6413;
+  --warn-soft:#fbf4df;
+  --shadow:0 10px 30px rgba(22,54,46,.08);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100vh;
+  background:linear-gradient(180deg,#edf3f1 0,#f7faf9 100%);
+  color:var(--ink);
+  font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+.shell{max-width:1120px;margin:0 auto;padding:22px}
+.header{
+  display:flex;align-items:center;justify-content:space-between;gap:18px;
+  padding:18px 20px;border:1px solid var(--line);border-radius:16px;
+  background:#16352f;color:white;box-shadow:var(--shadow);
+}
+.header h1{font-size:20px;line-height:1.2;margin:0;font-weight:800}
+.badge{
+  flex:0 0 auto;padding:7px 10px;border-radius:999px;
+  background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);
+  font-size:11px;font-weight:800;letter-spacing:.04em
+}
+.grid{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;margin-top:18px}
+.card{
+  background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:18px;box-shadow:var(--shadow)
+}
+.card h2{font-size:13px;letter-spacing:.05em;text-transform:uppercase;margin:0 0 14px;color:#47645c}
+.drop{
+  border:1.5px dashed #9fb7b0;border-radius:14px;padding:28px 18px;text-align:center;
+  background:var(--panel-soft);transition:.15s ease
+}
+.drop.drag{border-color:var(--accent);background:var(--accent-soft)}
+.drop strong{display:block;font-size:16px;margin-bottom:5px}
+.drop span{color:var(--muted);font-size:12px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+button,.button-label{
+  appearance:none;border:1px solid #b9cbc6;background:white;color:var(--ink);
+  min-height:42px;border-radius:11px;padding:10px 13px;font:inherit;font-weight:800;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center
+}
+button:hover,.button-label:hover{background:#f4f8f7}
+button:active,.button-label:active{transform:translateY(1px)}
+.primary{background:var(--accent);border-color:var(--accent);color:white}
+.primary:hover{background:#185b4d}
+input[type=file]{display:none}
+.file-meta{
+  margin-top:12px;padding:11px 12px;border-radius:10px;background:var(--panel-soft);
+  border:1px solid var(--line);font-size:12px;color:var(--muted);word-break:break-word
+}
+.status-strip{
+  margin-top:14px;min-height:42px;display:flex;align-items:center;justify-content:center;
+  padding:10px 12px;border-radius:11px;border:1px solid var(--line);
+  background:var(--panel-soft);font-size:12px;font-weight:800;text-align:center
+}
+.status-pass{border-color:#a8d2bd;background:var(--good-soft);color:var(--good)}
+.status-fail{border-color:#e2b6b6;background:var(--bad-soft);color:var(--bad)}
+.status-warn{border-color:#dec890;background:var(--warn-soft);color:var(--warn)}
+.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.metric{
+  padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--panel-soft)
+}
+.metric .label{font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.metric .value{margin-top:4px;font-size:18px;font-weight:900;word-break:break-word}
+.result-panel{margin-top:14px}
+.result-panel h3{font-size:12px;margin:0 0 8px;color:#47645c}
+pre{
+  margin:0;max-height:250px;overflow:auto;padding:13px;border-radius:12px;
+  background:#10251f;color:#dff4ed;font:11px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;
+  white-space:pre-wrap;word-break:break-word
+}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#f3f7f6;color:#526c65;font-size:10px;text-transform:uppercase;letter-spacing:.04em}
+tr:last-child td{border-bottom:0}
+.pass{color:var(--good);font-weight:900}
+.fail{color:var(--bad);font-weight:900}
+.footer{
+  margin:18px 0 4px;display:flex;justify-content:space-between;gap:14px;
+  color:var(--muted);font-size:11px;padding:0 4px
+}
+@media (max-width:800px){
+  .grid{grid-template-columns:1fr}
+  .header{align-items:flex-start;flex-direction:column}
+  .actions{grid-template-columns:1fr}
+  .footer{flex-direction:column}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="header">
+    <h1>Structural Validity Receipt Standalone Verifier</h1>
+    <div class="badge">VERIFIER v0.3.0</div>
+  </header>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Verification Bundle</h2>
+      <div class="drop" id="dropZone">
+        <strong>Load an SVR verification bundle</strong>
+        <span>Choose or drop one JSON bundle generated under the v0.3.0 reference profile.</span>
+      </div>
+
+      <div class="actions">
+        <label class="button-label primary" for="fileInput">Choose Bundle JSON</label>
+        <button id="verifyButton" disabled>Verify Loaded Bundle</button>
+      </div>
+      <input id="fileInput" type="file" accept=".json,application/json">
+
+      <div class="file-meta" id="fileMeta">No bundle loaded.</div>
+
+      <div class="actions">
+        <label class="button-label" for="corpusInput">Choose Corpus Folder</label>
+        <button id="verifyCorpusButton" disabled>Verify Loaded Corpus</button>
+      </div>
+      <input id="corpusInput" type="file" webkitdirectory directory multiple>
+
+      <div class="file-meta" id="corpusMeta">No corpus folder loaded.</div>
+
+      <div class="actions">
+        <button id="selfTestButton">Run Verifier Self-Test</button>
+        <button id="downloadResultButton" disabled>Download Verification Result</button>
+      </div>
+
+      <div class="status-strip" id="statusStrip">Verifier ready.</div>
+    </section>
+
+    <section class="card">
+      <h2>Verification Summary</h2>
+      <div class="metrics">
+        <div class="metric">
+          <div class="label">Verification</div>
+          <div class="value" id="verificationValue">—</div>
+        </div>
+        <div class="metric">
+          <div class="label">Checks</div>
+          <div class="value" id="checksValue">—</div>
+        </div>
+        <div class="metric">
+          <div class="label">Validity State</div>
+          <div class="value" id="validityValue">—</div>
+        </div>
+        <div class="metric">
+          <div class="label">Structural Age</div>
+          <div class="value" id="ageValue">—</div>
+        </div>
+      </div>
+
+      <div class="result-panel">
+        <h3>Machine Result</h3>
+        <pre id="machineResult">No verification result yet.</pre>
+      </div>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:18px">
+    <h2>Check Details</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>#</th><th>Check</th><th>Status</th></tr>
+        </thead>
+        <tbody id="checkRows">
+          <tr><td>—</td><td>No verification has been run.</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div>Structural Validity Receipt Standalone Verifier v0.3.0 · Result SVR-VERIFICATION-RESULT-1-D01</div>
+    <div><strong>Shunyaya Framework</strong></div>
+  </footer>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const VERSION = "0.3.0";
+  const RESULT_PROFILE = "SVR-VERIFICATION-RESULT-1-D01";
+  const CORE_PROFILE = "SVR-CORE-1-D01";
+  const BUNDLE_PROFILE = "SVR-BUNDLE-1-D01";
+  const VALIDITY_PROFILE_CODE = "SVR-PROFILE-1-D01";
+  const EXPECTED_VALIDITY_PROFILE_ID = "5b175723236bf87615f842c559036fa10058b82fb229017a8d6910622746b426";
+  const CLAIM_TEXT = "Supplier B is the lowest-cost eligible supplier.";
+  const REQUIRED_DEPENDENCIES = [
+    "supplier_A.price",
+    "supplier_A.eligibility",
+    "supplier_B.price",
+    "supplier_B.eligibility",
+    "supplier_C.price",
+    "supplier_C.eligibility"
+  ];
+  const SUPPLIERS = ["supplier_A", "supplier_B", "supplier_C"];
+  const ALLOWED_STATES = ["CURRENT", "STALE", "INCOMPLETE", "CONFLICT", "UNSUPPORTED"];
+  const ALLOWED_CLASSIFICATIONS = new Set([
+    "CHRONOLOGICAL_TIME_ONLY",
+    "OUTSIDE_DEPENDENCY_CLOSURE",
+    "DUPLICATE",
+    "RELEVANT_RESULT_PRESERVING_CHANGE",
+    "RELEVANT_RESULT_INVALIDATING_CHANGE",
+    "MISSING_REQUIRED_CURRENT_STATE",
+    "CONFLICTING_CHANGE",
+    "DUPLICATE_CONFLICT_EVIDENCE",
+    "BLOCKED_BY_CONFLICT"
+  ]);
+
+  const TRANSITION_SEMANTICS = Object.freeze({
+    CHRONOLOGICAL_TIME_ONLY: [false, false, 0, 0],
+    OUTSIDE_DEPENDENCY_CLOSURE: [true, false, 1, 0],
+    DUPLICATE: [false, null, 0, 0],
+    RELEVANT_RESULT_PRESERVING_CHANGE: [true, true, 1, 1],
+    RELEVANT_RESULT_INVALIDATING_CHANGE: [true, true, 1, 1],
+    MISSING_REQUIRED_CURRENT_STATE: [true, true, 1, 1],
+    CONFLICTING_CHANGE: [false, true, 0, 0],
+    DUPLICATE_CONFLICT_EVIDENCE: [false, true, 0, 0],
+    BLOCKED_BY_CONFLICT: [false, true, 0, 0]
+  });
+
+  let loadedBundle = null;
+  let loadedFileName = null;
+  let loadedCorpusFiles = [];
+  let loadedCorpusManifest = null;
+  let latestCorpusResult = null;
+  let latestResult = null;
+
+  const clone = value => JSON.parse(JSON.stringify(value));
+
+  const canonical = value => {
+    if (value === null || typeof value !== "object") return JSON.stringify(value);
+    if (Array.isArray(value)) return "[" + value.map(canonical).join(",") + "]";
+    return "{" + Object.keys(value).sort().map(key => JSON.stringify(key) + ":" + canonical(value[key])).join(",") + "}";
+  };
+
+  const sha256 = async value => {
+    const bytes = new TextEncoder().encode(canonical(value));
+    const digest = await crypto.subtle.digest("SHA-256", bytes);
+    return Array.from(new Uint8Array(digest)).map(byte => byte.toString(16).padStart(2, "0")).join("");
+  };
+
+  const sha256Bytes = async bytes => {
+    const digest = await crypto.subtle.digest("SHA-256", bytes);
+    return Array.from(new Uint8Array(digest)).map(byte => byte.toString(16).padStart(2, "0")).join("");
+  };
+
+  const normalizedRelativePath = file => {
+    const raw = file.webkitRelativePath || file.name || "";
+    const parts = raw.split("/").filter(Boolean);
+    return parts.length > 1 ? parts.slice(1).join("/") : parts.join("/");
+  };
+
+  const withoutKeys = (value, keys) => {
+    const out = {};
+    for (const [key, item] of Object.entries(value || {})) {
+      if (!keys.includes(key)) out[key] = item;
+    }
+    return out;
+  };
+
+  const getPath = (state, dependency) => {
+    const [supplier, field] = dependency.split(".");
+    return state[supplier][field === "eligibility" ? "eligible" : field];
+  };
+
+  const setPath = (state, dependency, value) => {
+    const [supplier, field] = dependency.split(".");
+    state[supplier][field === "eligibility" ? "eligible" : field] = value;
+  };
+
+  const dependencyStateShapeOk = (state, allowMissing) => {
+    if (!state || typeof state !== "object" || Array.isArray(state)) return false;
+    if (Object.keys(state).sort().join("|") !== SUPPLIERS.slice().sort().join("|")) return false;
+    for (const supplier of SUPPLIERS) {
+      const entry = state[supplier];
+      if (!entry || typeof entry !== "object" || Array.isArray(entry)) return false;
+      if (Object.keys(entry).sort().join("|") !== ["eligible", "price"].sort().join("|")) return false;
+
+      const price = entry.price;
+      const eligible = entry.eligible;
+
+      if (price === null) {
+        if (!allowMissing) return false;
+      } else if (typeof price !== "number" || !Number.isFinite(price) || price < 0) {
+        return false;
+      }
+
+      if (eligible === null) {
+        if (!allowMissing) return false;
+      } else if (typeof eligible !== "boolean") {
+        return false;
+      }
+    }
+    return true;
+  };
+
+  const missingDependencies = state => REQUIRED_DEPENDENCIES.filter(dep => getPath(state, dep) === null);
+
+  const resolveValidity = (current, conflict, structuralAge) => {
+    if (conflict !== null) {
+      return {
+        state: "CONFLICT",
+        reason: "Incompatible current evidence exists for " + String(conflict.dependency) + ".",
+        witness: "The system refuses to force one current validity result while incompatible evidence remains unresolved."
+      };
+    }
+
+    const missing = missingDependencies(current);
+    if (missing.length) {
+      return {
+        state: "INCOMPLETE",
+        reason: "Required current dependency evidence is missing.",
+        witness: "Missing dependency: " + missing.join(", ") + "."
+      };
+    }
+
+    const candidates = [];
+    for (const supplier of SUPPLIERS) {
+      const value = current[supplier];
+      if (value.eligible === true) candidates.push([value.price, supplier]);
+    }
+    candidates.sort((a, b) => a[0] - b[0] || a[1].localeCompare(b[1]));
+
+    const b = current.supplier_B;
+    const winner = candidates.length ? candidates[0] : null;
+    const isCurrent = b.eligible === true && winner !== null && b.price === winner[0];
+
+    if (isCurrent) {
+      if (structuralAge === 0) {
+        return {
+          state: "CURRENT",
+          reason: "No accepted result-relevant change has altered the baseline conclusion.",
+          witness: "The declared validity invariant still holds against the current admissible dependency state."
+        };
+      }
+      return {
+        state: "CURRENT",
+        reason: "Relevant accepted change occurred, but the established result survived re-evaluation.",
+        witness: "Supplier B remains an eligible lowest-cost supplier after " + structuralAge + " accepted result-relevant change" + (structuralAge === 1 ? "" : "s") + "."
+      };
+    }
+
+    let name = "No supplier";
+    let price = "n/a";
+    if (winner !== null) {
+      name = winner[1].replace("supplier_", "Supplier ");
+      price = winner[0];
+    }
+
+    return {
+      state: "STALE",
+      reason: "The established result no longer satisfies the declared validity invariant.",
+      witness: String(name) + " is now the lowest-cost eligible supplier at " + String(price) + "; Supplier B is at " + String(b.price) + "."
+    };
+  };
+
+  class Checks {
+    constructor() { this.items = []; }
+    add(name, condition, expected, actual) {
+      const item = {name, pass:Boolean(condition)};
+      if (!item.pass) {
+        if (expected !== undefined) item.expected = expected;
+        if (actual !== undefined) item.actual = actual;
+      }
+      this.items.push(item);
+    }
+    equal(name, actual, expected) {
+      this.add(name, canonical(actual) === canonical(expected), expected, actual);
+    }
+    summary() {
+      const passed = this.items.filter(item => item.pass).length;
+      return {
+        passed,
+        total:this.items.length,
+        failed:this.items.filter(item => !item.pass)
+      };
+    }
+  }
+
+  const verifyProfile = async (profile, checks) => {
+    checks.add("validity profile is an object", profile && typeof profile === "object" && !Array.isArray(profile));
+    if (!profile || typeof profile !== "object" || Array.isArray(profile)) return null;
+
+    checks.equal("validity profile schema", profile.schema, "SVR-VALIDITY-PROFILE-1-D01");
+    checks.equal("validity profile version", profile.version, VERSION);
+    checks.equal("validity profile code", profile.profile_code, VALIDITY_PROFILE_CODE);
+
+    const reconstructedId = await sha256(withoutKeys(profile, ["validity_profile_id", "identity_rule"]));
+    checks.equal("validity profile identity reconstructs", reconstructedId, profile.validity_profile_id);
+    checks.equal("validity profile identity is supported", reconstructedId, EXPECTED_VALIDITY_PROFILE_ID);
+
+    const closure = profile.dependency_closure || {};
+    checks.equal("required dependency closure", closure.required_dependencies, REQUIRED_DEPENDENCIES);
+    checks.equal("required dependency count", closure.required_dependency_count, REQUIRED_DEPENDENCIES.length);
+
+    const invariant = profile.validity_invariant || {};
+    checks.equal("validity invariant type", invariant.type, "LOWEST_COST_ELIGIBLE_SUPPLIER");
+    checks.equal("validity invariant subject", invariant.subject_supplier, "supplier_B");
+    checks.equal("validity invariant tie policy", invariant.tie_policy, "CURRENT_IF_NO_ELIGIBLE_SUPPLIER_HAS_STRICTLY_LOWER_PRICE");
+
+    const authority = profile.authority_boundary || {};
+    checks.equal("profile execution authority", authority.execution_authority, "NONE");
+    checks.equal("profile result states", profile.result_states, ALLOWED_STATES);
+
+    return reconstructedId;
+  };
+
+  const verifyTransitionSequence = async (baseline, transitions, establishedStime, checks) => {
+    const current = clone(baseline);
+    let conflict = null;
+    let stime = establishedStime;
+    let age = 0;
+    const acceptedTransitions = [];
+    let unrelatedCount = 0;
+    let duplicateCount = 0;
+    let relevantAcceptedCount = 0;
+    const seenIds = new Set();
+
+    checks.add("transitions is an array", Array.isArray(transitions));
+    if (!Array.isArray(transitions)) {
+      return {current, conflict, stime, age, acceptedTransitions, unrelatedCount, duplicateCount, relevantAcceptedCount};
+    }
+
+    for (let index = 0; index < transitions.length; index++) {
+      const transition = transitions[index];
+      const prefix = "transition " + (index + 1);
+
+      checks.add(prefix + " is an object", transition && typeof transition === "object" && !Array.isArray(transition));
+      if (!transition || typeof transition !== "object" || Array.isArray(transition)) continue;
+
+      checks.equal(prefix + " schema", transition.schema, "SVR-TRANSITION-1-D01");
+      checks.equal(prefix + " version", transition.version, VERSION);
+
+      const transitionId = transition.transition_id;
+      checks.add(prefix + " transition_id is non-empty", typeof transitionId === "string" && transitionId.length > 0);
+      checks.add(prefix + " transition_id is unique", !seenIds.has(transitionId));
+      seenIds.add(transitionId);
+
+      const classification = transition.classification;
+      checks.add(prefix + " classification is supported", ALLOWED_CLASSIFICATIONS.has(classification), undefined, classification);
+      if (!Object.prototype.hasOwnProperty.call(TRANSITION_SEMANTICS, classification)) continue;
+
+      const [expectedAccepted, expectedRelevant, stimeDelta, ageDelta] = TRANSITION_SEMANTICS[classification];
+
+      checks.equal(prefix + " accepted flag", transition.accepted, expectedAccepted);
+      if (expectedRelevant !== null) checks.equal(prefix + " relevant flag", transition.relevant, expectedRelevant);
+
+      checks.equal(prefix + " global STIME before", transition.global_stime_before, stime);
+      checks.equal(prefix + " structural age before", transition.structural_age_before, age);
+      checks.equal(prefix + " global STIME after", transition.global_stime_after, stime + stimeDelta);
+      checks.equal(prefix + " structural age after", transition.structural_age_after, age + ageDelta);
+
+      const dependency = transition.dependency;
+
+      if ([
+        "RELEVANT_RESULT_PRESERVING_CHANGE",
+        "RELEVANT_RESULT_INVALIDATING_CHANGE",
+        "MISSING_REQUIRED_CURRENT_STATE",
+        "CONFLICTING_CHANGE"
+      ].includes(classification)) {
+        checks.add(prefix + " dependency is in declared closure", REQUIRED_DEPENDENCIES.includes(dependency), undefined, dependency);
+      }
+
+      if ([
+        "RELEVANT_RESULT_PRESERVING_CHANGE",
+        "RELEVANT_RESULT_INVALIDATING_CHANGE",
+        "MISSING_REQUIRED_CURRENT_STATE"
+      ].includes(classification) && REQUIRED_DEPENDENCIES.includes(dependency)) {
+        const beforeValue = getPath(current, dependency);
+        checks.equal(prefix + " before value matches reconstructed state", transition.before, beforeValue);
+        if (conflict !== null) checks.add(prefix + " accepted mutation is not allowed while conflict exists", false);
+
+        setPath(current, dependency, transition.after);
+
+        const expectedState = {
+          RELEVANT_RESULT_PRESERVING_CHANGE:"CURRENT",
+          RELEVANT_RESULT_INVALIDATING_CHANGE:"STALE",
+          MISSING_REQUIRED_CURRENT_STATE:"INCOMPLETE"
+        }[classification];
+        const resolvedAfter = resolveValidity(current, conflict, age + ageDelta);
+        checks.equal(prefix + " classification matches re-evaluated validity", resolvedAfter.state, expectedState);
+
+        if (classification === "MISSING_REQUIRED_CURRENT_STATE") {
+          checks.equal(prefix + " missing-state after value", transition.after, null);
+        }
+      } else if (classification === "CONFLICTING_CHANGE" && REQUIRED_DEPENDENCIES.includes(dependency)) {
+        const beforeValue = getPath(current, dependency);
+        checks.equal(prefix + " conflict accepted value matches reconstructed state", transition.before, beforeValue);
+        conflict = {dependency, accepted:beforeValue, conflicting:transition.after};
+        checks.equal(prefix + " conflict resolves to CONFLICT", resolveValidity(current, conflict, age).state, "CONFLICT");
+      } else if (classification === "DUPLICATE") {
+        duplicateCount++;
+        if (REQUIRED_DEPENDENCIES.includes(dependency) && "before" in transition && "after" in transition) {
+          const value = getPath(current, dependency);
+          checks.equal(prefix + " duplicate before value", transition.before, value);
+          checks.equal(prefix + " duplicate after value", transition.after, value);
+        }
+      } else if (classification === "DUPLICATE_CONFLICT_EVIDENCE") {
+        duplicateCount++;
+        checks.add(prefix + " duplicate conflict requires an active conflict", conflict !== null);
+      } else if (classification === "BLOCKED_BY_CONFLICT") {
+        checks.add(prefix + " blocked mutation requires an active conflict", conflict !== null);
+      } else if (classification === "OUTSIDE_DEPENDENCY_CLOSURE") {
+        unrelatedCount++;
+        checks.add(prefix + " unrelated dependency is outside declared closure", dependency === null || !REQUIRED_DEPENDENCIES.includes(dependency), undefined, dependency);
+      }
+
+      if (expectedAccepted) {
+        acceptedTransitions.push(clone(transition));
+        if (transition.relevant === true) relevantAcceptedCount++;
+      }
+
+      stime += stimeDelta;
+      age += ageDelta;
+    }
+
+    return {current, conflict, stime, age, acceptedTransitions, unrelatedCount, duplicateCount, relevantAcceptedCount};
+  };
+
+  const makeResult = (source, checks, validityState, structuralAge) => {
+    const summary = checks.summary();
+    return {
+      profile: RESULT_PROFILE,
+      verifier_version: VERSION,
+      source,
+      verification_status: summary.passed === summary.total ? "PASS" : "FAIL",
+      validity_state: validityState,
+      structural_age: structuralAge,
+      passed: summary.passed,
+      total: summary.total,
+      failed: summary.failed,
+      checks: clone(checks.items),
+      third_party_verification: "NOT_CLAIMED"
+    };
+  };
+
+  const verifyBundle = async (bundle, source = "loaded bundle") => {
+    const checks = new Checks();
+
+    checks.add("bundle is an object", bundle && typeof bundle === "object" && !Array.isArray(bundle));
+    if (!bundle || typeof bundle !== "object" || Array.isArray(bundle)) {
+      return makeResult(source, checks, null, null);
+    }
+
+    checks.equal("bundle schema", bundle.schema, "SVR-VERIFICATION-BUNDLE-1-D01");
+    checks.equal("bundle version", bundle.version, VERSION);
+    checks.equal("bundle profile", bundle.bundle_profile, BUNDLE_PROFILE);
+
+    for (const field of ["claim","validity_profile","baseline_dependency_state","current_dependency_state","transitions","receipt","bundle_id"]) {
+      checks.add("bundle contains " + field, Object.prototype.hasOwnProperty.call(bundle, field));
+    }
+
+    const claim = bundle.claim || {};
+    const profile = bundle.validity_profile || {};
+    const baseline = bundle.baseline_dependency_state || {};
+    const currentDeclared = bundle.current_dependency_state || {};
+    const transitions = bundle.transitions || [];
+    const receipt = bundle.receipt || {};
+
+    const profileId = await verifyProfile(profile, checks);
+
+    checks.add("baseline dependency state shape", dependencyStateShapeOk(baseline, false));
+    checks.add("current dependency state shape", dependencyStateShapeOk(currentDeclared, true));
+
+    checks.equal("claim schema", claim.schema, "SVR-CLAIM-1-D01");
+    checks.equal("claim version", claim.version, VERSION);
+    checks.equal("claim text", claim.claim, CLAIM_TEXT);
+    checks.equal("claim profile code", claim.validity_profile_code, VALIDITY_PROFILE_CODE);
+    checks.equal("claim execution authority", claim.authority && claim.authority.execution_authority, "NONE");
+
+    const expectedClaimId = await sha256({claim:claim.claim});
+    checks.equal("claim identity reconstructs", claim.claim_id, expectedClaimId);
+
+    const expectedBaselineId = await sha256(baseline);
+    checks.equal("claim baseline dependency identity", claim.baseline_dependency_state_id, expectedBaselineId);
+
+    let establishedStime = claim.established_global_stime;
+    checks.add("established global STIME is a non-negative integer", Number.isInteger(establishedStime) && establishedStime >= 0);
+    if (!Number.isInteger(establishedStime)) establishedStime = 0;
+
+    if (dependencyStateShapeOk(baseline, false)) {
+      checks.equal("baseline established result is CURRENT", resolveValidity(baseline, null, 0).state, "CURRENT");
+    }
+
+    const reconstructed = await verifyTransitionSequence(baseline, transitions, establishedStime, checks);
+    checks.equal("reconstructed current dependency state", reconstructed.current, currentDeclared);
+
+    checks.equal("receipt schema", receipt.schema, "SVR-RECEIPT-1-D01");
+    checks.equal("receipt version", receipt.version, VERSION);
+    checks.equal("receipt core profile", receipt.core_profile, CORE_PROFILE);
+    checks.equal("receipt claim text", receipt.claim, claim.claim);
+    checks.equal("receipt claim identity", receipt.claim_id, claim.claim_id);
+    checks.equal("receipt validity profile identity", receipt.validity_profile_id, profileId);
+    checks.equal("receipt baseline dependency identity", receipt.baseline_dependency_state_id, expectedBaselineId);
+    checks.equal("receipt conflict matches reconstructed conflict", receipt.conflict, reconstructed.conflict);
+
+    const expectedCurrentId = await sha256({current:currentDeclared, conflict:receipt.conflict});
+    checks.equal("current dependency identity reconstructs", receipt.current_dependency_state_id, expectedCurrentId);
+
+    checks.equal("receipt structural age", receipt.structural_age, reconstructed.age);
+    checks.equal("receipt baseline global STIME", receipt.baseline_global_stime, establishedStime);
+    checks.equal("receipt current global STIME", receipt.current_global_stime, reconstructed.stime);
+    checks.equal("accepted global transition count", receipt.accepted_global_transitions_since_establishment, reconstructed.stime - establishedStime);
+    checks.equal("accepted result-relevant transition count", receipt.accepted_result_relevant_transitions, reconstructed.relevantAcceptedCount);
+    checks.equal("unrelated change count", receipt.unrelated_changes_ignored, reconstructed.unrelatedCount);
+    checks.equal("duplicate count", receipt.duplicates_ignored, reconstructed.duplicateCount);
+    checks.add("chronological age is a non-negative integer", Number.isInteger(receipt.chronological_age_minutes) && receipt.chronological_age_minutes >= 0);
+
+    const expectedChangeSetId = await sha256(reconstructed.acceptedTransitions);
+    checks.equal("accepted change-set identity reconstructs", receipt.accepted_change_set_id, expectedChangeSetId);
+
+    if (dependencyStateShapeOk(currentDeclared, true)) {
+      const resolved = resolveValidity(currentDeclared, receipt.conflict, reconstructed.age);
+      checks.equal("validity state independently reconstructs", receipt.validity_state, resolved.state);
+      checks.equal("validity witness independently reconstructs", receipt.witness, resolved.witness);
+      checks.add("validity state is declared by profile", ALLOWED_STATES.includes(receipt.validity_state));
+
+      const resultSubject = {
+        claim_id:receipt.claim_id,
+        validity_profile_id:receipt.validity_profile_id,
+        baseline_dependency_state_id:receipt.baseline_dependency_state_id,
+        current_dependency_state_id:receipt.current_dependency_state_id,
+        structural_age:receipt.structural_age,
+        validity_state:receipt.validity_state,
+        witness:receipt.witness
+      };
+      const expectedResultId = await sha256(resultSubject);
+      checks.equal("validity result identity reconstructs", receipt.validity_result_id, expectedResultId);
+    }
+
+    const expectedReceiptId = await sha256(withoutKeys(receipt, ["validity_receipt_id"]));
+    checks.equal("validity receipt identity reconstructs", receipt.validity_receipt_id, expectedReceiptId);
+
+    const expectedBundleId = await sha256(withoutKeys(bundle, ["bundle_id"]));
+    checks.equal("verification bundle identity reconstructs", bundle.bundle_id, expectedBundleId);
+
+    return makeResult(source, checks, receipt.validity_state ?? null, receipt.structural_age ?? null);
+  };
+
+  const verifyCorpusFiles = async filesInput => {
+    const checks = new Checks();
+    const files = Array.from(filesInput || []);
+    const fileMap = new Map(files.map(file => [normalizedRelativePath(file), file]));
+
+    checks.add("corpus file set is non-empty", files.length > 0);
+
+    const manifestName = "SVR_Conformance_Corpus_Manifest_v0_3_0.json";
+    const manifestFile = fileMap.get(manifestName) || files.find(file => file.name === manifestName) || null;
+    checks.add("corpus manifest exists", Boolean(manifestFile));
+
+    if (!manifestFile) {
+      const summary = checks.summary();
+      return {
+        profile: RESULT_PROFILE,
+        verifier_version: VERSION,
+        mode: "CORPUS",
+        verification_status: "FAIL",
+        passed: summary.passed,
+        total: summary.total,
+        failed: summary.failed,
+        conforming_pass: 0,
+        conforming_total: 0,
+        hostile_fail: 0,
+        hostile_total: 0,
+        unexpected_acceptance: 0,
+        vector_results: [],
+        checks: clone(checks.items),
+        third_party_verification: "NOT_CLAIMED"
+      };
+    }
+
+    let manifest = null;
+    try {
+      manifest = JSON.parse(await manifestFile.text());
+      checks.add("corpus manifest JSON loads", true);
+    } catch (error) {
+      checks.add("corpus manifest JSON loads", false, "valid JSON", String(error));
+      const summary = checks.summary();
+      return {
+        profile: RESULT_PROFILE,
+        verifier_version: VERSION,
+        mode: "CORPUS",
+        verification_status: "FAIL",
+        passed: summary.passed,
+        total: summary.total,
+        failed: summary.failed,
+        conforming_pass: 0,
+        conforming_total: 0,
+        hostile_fail: 0,
+        hostile_total: 0,
+        unexpected_acceptance: 0,
+        vector_results: [],
+        checks: clone(checks.items),
+        third_party_verification: "NOT_CLAIMED"
+      };
+    }
+
+    checks.equal("corpus manifest schema", manifest.schema, "SVR-CONFORMANCE-CORPUS-MANIFEST-1-D01");
+    checks.equal("corpus manifest version", manifest.version, VERSION);
+    checks.equal("corpus profile", manifest.corpus_profile, "SVR-CORPUS-1-D01");
+    checks.equal("corpus validity profile identity", manifest.validity_profile_id, EXPECTED_VALIDITY_PROFILE_ID);
+
+    const manifestSubject = withoutKeys(manifest, ["conformance_corpus_manifest_id", "identity_rule"]);
+    const reconstructedManifestId = await sha256(manifestSubject);
+    checks.equal("corpus manifest identity reconstructs", manifest.conformance_corpus_manifest_id, reconstructedManifestId);
+
+    const vectors = Array.isArray(manifest.vectors) ? manifest.vectors : [];
+    checks.add("corpus vectors is an array", Array.isArray(manifest.vectors));
+    checks.equal("corpus vector count", manifest.vector_count, vectors.length);
+    checks.equal("corpus conforming count", manifest.conforming_count, vectors.filter(vector => vector.class === "CONFORMING").length);
+    checks.equal("corpus hostile count", manifest.hostile_count, vectors.filter(vector => vector.class === "HOSTILE").length);
+
+    const vectorResults = [];
+    let conformingPass = 0;
+    let conformingTotal = 0;
+    let hostileFail = 0;
+    let hostileTotal = 0;
+    let unexpectedAcceptance = 0;
+
+    for (let index = 0; index < vectors.length; index++) {
+      const vector = vectors[index];
+      const prefix = "vector " + (index + 1);
+      const vectorClass = vector.class;
+      const expectedStatus = vector.expected_verification_status;
+      const relativePath = vector.relative_path;
+      const file = fileMap.get(relativePath) || null;
+
+      checks.add(prefix + " class is supported", vectorClass === "CONFORMING" || vectorClass === "HOSTILE", undefined, vectorClass);
+      checks.add(prefix + " expected status is supported", expectedStatus === "PASS" || expectedStatus === "FAIL", undefined, expectedStatus);
+      checks.add(prefix + " path exists", Boolean(file), undefined, relativePath);
+
+      if (!file) {
+        vectorResults.push({
+          vector_id: vector.vector_id,
+          class: vectorClass,
+          relative_path: relativePath,
+          expected_verification_status: expectedStatus,
+          observed_verification_status: "UNAVAILABLE",
+          status: "FAIL",
+          failed_check_count: 1
+        });
+        continue;
+      }
+
+      const actualSha = await sha256Bytes(await file.arrayBuffer());
+      checks.equal(prefix + " file SHA-256", actualSha, vector.sha256);
+
+      let observedStatus = "FAIL";
+      let result = null;
+      try {
+        result = await verifyBundle(JSON.parse(await file.text()), relativePath);
+        observedStatus = result.verification_status;
+      } catch (error) {
+        observedStatus = "FAIL";
+        result = {
+          verification_status: "FAIL",
+          validity_state: null,
+          structural_age: null,
+          failed: [{name:"vector JSON or verification execution failed", pass:false, actual:String(error)}]
+        };
+      }
+
+      const expectationMet = observedStatus === expectedStatus;
+      checks.add(prefix + " verification outcome matches manifest", expectationMet, expectedStatus, observedStatus);
+
+      if (vectorClass === "CONFORMING") {
+        conformingTotal++;
+        if (observedStatus === "PASS") conformingPass++;
+      } else if (vectorClass === "HOSTILE") {
+        hostileTotal++;
+        if (observedStatus === "FAIL") hostileFail++;
+        else unexpectedAcceptance++;
+      }
+
+      vectorResults.push({
+        vector_id: vector.vector_id,
+        class: vectorClass,
+        relative_path: relativePath,
+        expected_verification_status: expectedStatus,
+        observed_verification_status: observedStatus,
+        status: expectationMet ? "PASS" : "FAIL",
+        validity_state: result.validity_state ?? null,
+        structural_age: result.structural_age ?? null,
+        failed_check_count: Array.isArray(result.failed) ? result.failed.length : 0
+      });
+    }
+
+    const expectedSummary = manifest.expected_summary || {};
+    checks.equal("corpus expected conforming PASS count", conformingPass, expectedSummary.conforming_pass);
+    checks.equal("corpus expected hostile FAIL count", hostileFail, expectedSummary.hostile_fail);
+    checks.equal("corpus expected unexpected acceptance count", unexpectedAcceptance, expectedSummary.unexpected_acceptance);
+
+    const summary = checks.summary();
+    return {
+      profile: RESULT_PROFILE,
+      verifier_version: VERSION,
+      mode: "CORPUS",
+      corpus_profile: manifest.corpus_profile,
+      corpus_manifest_id: manifest.conformance_corpus_manifest_id,
+      verification_status: summary.passed === summary.total ? "PASS" : "FAIL",
+      passed: summary.passed,
+      total: summary.total,
+      failed: summary.failed,
+      conforming_pass: conformingPass,
+      conforming_total: conformingTotal,
+      hostile_fail: hostileFail,
+      hostile_total: hostileTotal,
+      unexpected_acceptance: unexpectedAcceptance,
+      vector_results: vectorResults,
+      checks: clone(checks.items),
+      third_party_verification: "NOT_CLAIMED"
+    };
+  };
+
+  const selfTest = async () => {
+    const checks = new Checks();
+
+    checks.equal("canonical key ordering is stable", await sha256({b:2,a:1}), await sha256({a:1,b:2}));
+    checks.equal("hashing is deterministic", await sha256({x:[1,2,3]}), await sha256({x:[1,2,3]}));
+
+    const baseline = {
+      supplier_A:{price:120,eligible:true},
+      supplier_B:{price:100,eligible:true},
+      supplier_C:{price:130,eligible:true}
+    };
+    checks.equal("baseline resolves CURRENT", resolveValidity(baseline, null, 0).state, "CURRENT");
+
+    const preserving = clone(baseline);
+    preserving.supplier_B.price = 90;
+    checks.equal("relevant age can remain CURRENT", resolveValidity(preserving, null, 1).state, "CURRENT");
+
+    const stale = clone(baseline);
+    stale.supplier_B.price = 150;
+    checks.equal("invalidating state resolves STALE", resolveValidity(stale, null, 1).state, "STALE");
+
+    const conflict = {dependency:"supplier_B.price",accepted:100,conflicting:80};
+    checks.equal("conflicting evidence resolves CONFLICT", resolveValidity(baseline, conflict, 0).state, "CONFLICT");
+
+    const incomplete = clone(baseline);
+    incomplete.supplier_C.eligible = null;
+    checks.equal("missing dependency resolves INCOMPLETE", resolveValidity(incomplete, null, 1).state, "INCOMPLETE");
+
+    const tied = clone(baseline);
+    tied.supplier_A.price = 100;
+    checks.equal("declared tie policy preserves CURRENT", resolveValidity(tied, null, 1).state, "CURRENT");
+
+    const noEligible = clone(baseline);
+    for (const supplier of SUPPLIERS) noEligible[supplier].eligible = false;
+    checks.equal("no eligible supplier makes established result STALE", resolveValidity(noEligible, null, 1).state, "STALE");
+
+    const claimId = await sha256({claim:CLAIM_TEXT});
+    checks.equal("reference claim identity is deterministic", claimId, await sha256({claim:CLAIM_TEXT}));
+
+    const baselineId = await sha256(baseline);
+    checks.equal("reference baseline identity is deterministic", baselineId, await sha256(baseline));
+
+    checks.add("published validity profile identity format", /^[0-9a-f]{64}$/.test(EXPECTED_VALIDITY_PROFILE_ID));
+    checks.add("claim tamper changes identity", await sha256({claim:CLAIM_TEXT + " changed"}) !== claimId);
+
+    const tamperedBaseline = clone(baseline);
+    tamperedBaseline.supplier_A.price = 121;
+    checks.add("baseline tamper changes identity", await sha256(tamperedBaseline) !== baselineId);
+
+    const summary = checks.summary();
+    return {
+      profile:RESULT_PROFILE,
+      verifier_version:VERSION,
+      mode:"SELF_TEST",
+      verification_status:summary.passed === summary.total ? "PASS" : "FAIL",
+      passed:summary.passed,
+      total:summary.total,
+      failed:summary.failed,
+      checks:clone(checks.items),
+      third_party_verification:"NOT_CLAIMED"
+    };
+  };
+
+  const renderResult = result => {
+    latestResult = clone(result);
+
+    const statusStrip = document.getElementById("statusStrip");
+    statusStrip.className = "status-strip " + (result.verification_status === "PASS" ? "status-pass" : "status-fail");
+    statusStrip.textContent = "Verification Result · " + result.passed + "/" + result.total + " " + result.verification_status;
+
+    document.getElementById("verificationValue").textContent = result.verification_status || "—";
+    document.getElementById("checksValue").textContent = String(result.passed ?? 0) + "/" + String(result.total ?? 0);
+    document.getElementById("validityValue").textContent =
+      result.mode === "CORPUS"
+        ? String(result.conforming_pass ?? 0) + "/" + String(result.conforming_total ?? 0) + " CONFORMING"
+        : result.validity_state ?? (result.mode === "SELF_TEST" ? "SELF TEST" : "—");
+    document.getElementById("ageValue").textContent =
+      result.mode === "CORPUS"
+        ? String(result.hostile_fail ?? 0) + "/" + String(result.hostile_total ?? 0) + " HOSTILE"
+        : result.structural_age ?? "—";
+
+    const machine = clone(result);
+    delete machine.checks;
+    document.getElementById("machineResult").textContent = JSON.stringify(machine, null, 2);
+
+    const rows = document.getElementById("checkRows");
+    rows.innerHTML = "";
+    (result.checks || []).forEach((item, index) => {
+      const tr = document.createElement("tr");
+      const number = document.createElement("td");
+      number.textContent = String(index + 1);
+      const name = document.createElement("td");
+      name.textContent = item.name;
+      const status = document.createElement("td");
+      status.textContent = item.pass ? "PASS" : "FAIL";
+      status.className = item.pass ? "pass" : "fail";
+      tr.append(number, name, status);
+      rows.appendChild(tr);
+    });
+
+    document.getElementById("downloadResultButton").disabled = false;
+  };
+
+  const loadFile = async file => {
+    const text = await file.text();
+    const parsed = JSON.parse(text);
+    loadedBundle = parsed;
+    loadedFileName = file.name;
+    document.getElementById("fileMeta").textContent = file.name + " · " + file.size.toLocaleString() + " bytes";
+    document.getElementById("verifyButton").disabled = false;
+    const strip = document.getElementById("statusStrip");
+    strip.className = "status-strip";
+    strip.textContent = "Bundle loaded and ready for verification.";
+  };
+
+  const handleFile = async file => {
+    try {
+      await loadFile(file);
+    } catch (error) {
+      loadedBundle = null;
+      loadedFileName = null;
+      document.getElementById("verifyButton").disabled = true;
+      const strip = document.getElementById("statusStrip");
+      strip.className = "status-strip status-fail";
+      strip.textContent = "Could not load bundle JSON.";
+      document.getElementById("fileMeta").textContent = String(error);
+    }
+  };
+
+  document.getElementById("fileInput").addEventListener("change", event => {
+    const file = event.target.files && event.target.files[0];
+    if (file) handleFile(file);
+  });
+
+  document.getElementById("verifyButton").addEventListener("click", async () => {
+    if (!loadedBundle) return;
+    const strip = document.getElementById("statusStrip");
+    strip.className = "status-strip status-warn";
+    strip.textContent = "Verification running…";
+    try {
+      const result = await verifyBundle(clone(loadedBundle), loadedFileName || "loaded bundle");
+      renderResult(result);
+    } catch (error) {
+      const checks = new Checks();
+      checks.add("verifier execution completed", false, "successful verification", String(error));
+      renderResult(makeResult(loadedFileName || "loaded bundle", checks, null, null));
+    }
+  });
+
+  document.getElementById("corpusInput").addEventListener("change", async event => {
+    loadedCorpusFiles = Array.from(event.target.files || []);
+    loadedCorpusManifest = null;
+    latestCorpusResult = null;
+
+    const manifestFile = loadedCorpusFiles.find(file => file.name === "SVR_Conformance_Corpus_Manifest_v0_3_0.json") || null;
+    if (manifestFile) {
+      try {
+        loadedCorpusManifest = JSON.parse(await manifestFile.text());
+      } catch (error) {
+        loadedCorpusManifest = null;
+      }
+    }
+
+    document.getElementById("corpusMeta").textContent =
+      loadedCorpusFiles.length
+        ? loadedCorpusFiles.length + " files loaded from corpus folder."
+        : "No corpus folder loaded.";
+    document.getElementById("verifyCorpusButton").disabled = loadedCorpusFiles.length === 0;
+
+    const strip = document.getElementById("statusStrip");
+    strip.className = "status-strip";
+    strip.textContent = loadedCorpusFiles.length
+      ? "Corpus folder loaded and ready for verification."
+      : "Verifier ready.";
+  });
+
+  document.getElementById("verifyCorpusButton").addEventListener("click", async () => {
+    if (!loadedCorpusFiles.length) return;
+
+    const strip = document.getElementById("statusStrip");
+    strip.className = "status-strip status-warn";
+    strip.textContent = "Corpus verification running…";
+
+    try {
+      latestCorpusResult = await verifyCorpusFiles(loadedCorpusFiles);
+      renderResult(latestCorpusResult);
+      strip.textContent =
+        "Corpus Result · "
+        + latestCorpusResult.passed
+        + "/"
+        + latestCorpusResult.total
+        + " "
+        + latestCorpusResult.verification_status
+        + " · Conforming "
+        + latestCorpusResult.conforming_pass
+        + "/"
+        + latestCorpusResult.conforming_total
+        + " PASS · Hostile "
+        + latestCorpusResult.hostile_fail
+        + "/"
+        + latestCorpusResult.hostile_total
+        + " FAIL as expected · Unexpected acceptance "
+        + latestCorpusResult.unexpected_acceptance;
+    } catch (error) {
+      const checks = new Checks();
+      checks.add("corpus verification execution completed", false, "successful corpus verification", String(error));
+      latestCorpusResult = makeResult("loaded corpus", checks, null, null);
+      latestCorpusResult.mode = "CORPUS";
+      renderResult(latestCorpusResult);
+    }
+  });
+
+  document.getElementById("selfTestButton").addEventListener("click", async () => {
+    const strip = document.getElementById("statusStrip");
+    strip.className = "status-strip status-warn";
+    strip.textContent = "Self-test running…";
+    renderResult(await selfTest());
+  });
+
+  document.getElementById("downloadResultButton").addEventListener("click", () => {
+    if (!latestResult) return;
+    const blob = new Blob([JSON.stringify(latestResult, null, 2) + "\n"], {type:"application/json"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "SVR_Verification_Result_v0_3_0.json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  });
+
+  const dropZone = document.getElementById("dropZone");
+  ["dragenter","dragover"].forEach(type => dropZone.addEventListener(type, event => {
+    event.preventDefault();
+    dropZone.classList.add("drag");
+  }));
+  ["dragleave","drop"].forEach(type => dropZone.addEventListener(type, event => {
+    event.preventDefault();
+    dropZone.classList.remove("drag");
+  }));
+  dropZone.addEventListener("drop", event => {
+    const file = event.dataTransfer.files && event.dataTransfer.files[0];
+    if (file) handleFile(file);
+  });
+
+  window.SVRVerifier = Object.freeze({
+    version:VERSION,
+    result_profile:RESULT_PROFILE,
+    validity_profile_id:EXPECTED_VALIDITY_PROFILE_ID,
+    verify:bundle => verifyBundle(clone(bundle), "direct API"),
+    verifyCorpusFiles,
+    selfTest,
+    canonical,
+    sha256
+  });
+
+  window.SVR_VERIFY_AUDIT = Object.freeze({
+    runAll:selfTest,
+    quick:selfTest,
+    corpus:() => verifyCorpusFiles(loadedCorpusFiles),
+    inspect:() => ({
+      loaded_file:loadedFileName,
+      loaded_bundle:clone(loadedBundle),
+      loaded_corpus_file_count:loadedCorpusFiles.length,
+      loaded_corpus_manifest:clone(loadedCorpusManifest),
+      latest_corpus_result:clone(latestCorpusResult),
+      latest_result:clone(latestResult)
+    })
+  });
+})();
+</script>
+</body>
+</html>

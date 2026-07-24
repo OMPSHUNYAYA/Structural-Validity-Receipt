@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:shunyaya:svr:schema:validity-profile-manifest:1-d01",
+  "title": "Structural Validity Receipt Validity Profile Manifest Schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "profile_count",
+    "profiles",
+    "validity_profile_manifest_set_id",
+    "identity_rule"
+  ],
+  "properties": {
+    "schema": {
+      "const": "SVR-VALIDITY-PROFILE-MANIFEST-1-D01"
+    },
+    "version": {
+      "const": "0.3.0"
+    },
+    "profile_count": {
+      "const": 1
+    },
+    "profiles": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "profile_code",
+          "name",
+          "relative_path",
+          "validity_profile_id",
+          "required_dependency_count",
+          "result_states",
+          "execution_authority"
+        ],
+        "properties": {
+          "profile_code": {
+            "const": "SVR-PROFILE-1-D01"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "relative_path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "validity_profile_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required_dependency_count": {
+            "const": 6
+          },
+          "result_states": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "CURRENT",
+                "STALE",
+                "INCOMPLETE",
+                "CONFLICT",
+                "UNSUPPORTED"
+              ]
+            }
+          },
+          "execution_authority": {
+            "const": "NONE"
+          }
+        }
+      }
+    },
+    "validity_profile_manifest_set_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "identity_rule": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

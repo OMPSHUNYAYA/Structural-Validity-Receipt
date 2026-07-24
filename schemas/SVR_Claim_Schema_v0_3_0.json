@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:shunyaya:svr:schema:claim:1-d01",
+  "title": "Structural Validity Receipt Claim Schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "claim",
+    "claim_id",
+    "validity_profile_code",
+    "baseline_dependency_state_id"
+  ],
+  "properties": {
+    "schema": {
+      "const": "SVR-CLAIM-1-D01"
+    },
+    "version": {
+      "const": "0.3.0"
+    },
+    "claim": {
+      "type": "string",
+      "minLength": 1
+    },
+    "claim_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "validity_profile_code": {
+      "type": "string",
+      "minLength": 1
+    },
+    "baseline_dependency_state_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "established_global_stime": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "chronological_context": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "established_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "chronological_expiry_rule": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "execution_authority": {
+          "const": "NONE"
+        }
+      },
+      "required": [
+        "execution_authority"
+      ]
+    }
+  }
+}

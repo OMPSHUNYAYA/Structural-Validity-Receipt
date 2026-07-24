@@ -1,0 +1,54 @@
+STRUCTURAL VALIDITY RECEIPT v0.3.0
+VERIFICATION EVIDENCE SUMMARY
+
+Core profile: SVR-CORE-1-D01
+Validity profile: SVR-PROFILE-1-D01
+Audit profile: SVR-AUDIT-1-D02
+Verification result profile: SVR-VERIFICATION-RESULT-1-D01
+Corpus profile: SVR-CORPUS-1-D01
+Bridge profile: SVR-BRIDGE-1-D01
+
+VERIFIED RESULTS
+- Reference browser demo: 156/156 PASS
+  - CORE: 15/15 PASS
+  - TIME_AND_RELEVANCE: 20/20 PASS
+  - VALIDITY_STATES: 23/23 PASS
+  - IDENTITY: 34/34 PASS
+  - REGRESSIONS: 37/37 PASS
+  - FEATURE_COVERAGE: 27/27 PASS
+- Python verifier self-test: 22/22 PASS
+  - reference_examples_discovered: 5
+  - third_party_verification: NOT_CLAIMED
+- Python verifier conformance corpus: 100/100 PASS
+  - conforming: 5/5 PASS
+  - hostile: 12/12 FAIL as expected
+  - unexpected_acceptance: 0
+  - third_party_verification: NOT_CLAIMED
+- Standalone browser verifier self-test: 14/14 PASS
+  - third_party_verification: NOT_CLAIMED
+- Standalone verifier reference bundle: 76/76 PASS
+  - bundle: SVR_Example_02_Current_After_Relevant_Change_v0_3_0.json
+  - validity_state: CURRENT
+  - structural_age: 1
+- Standalone browser verifier conformance corpus: 100/100 PASS
+  - conforming: 5/5 PASS
+  - hostile: 12/12 FAIL as expected
+  - unexpected_acceptance: 0
+  - third_party_verification: NOT_CLAIMED
+- Bridge self-test: 28/28 PASS
+  - third_party_verification: NOT_CLAIMED
+- Bridge-generated bundle independent verification: 61/61 PASS
+  - verification_path: Generated bundle checked through independent Python verifier logic.
+  - third_party_verification: NOT_CLAIMED
+
+ASSURANCE BOUNDARY
+- Third-party verification: NOT_CLAIMED
+- Execution authority: NONE
+- Bridge semantic equivalence: NOT_ASSUMED
+- The evidence records deterministic reference checks and bounded verification outcomes.
+- It does not establish factual truth, authenticity, approval, legal validity, safety certification, or execution authority.
+
+REPOSITORY INTEGRITY
+- Exact-byte integrity for the frozen technical surface is maintained separately through the root SHA256SUMS.txt.
+- Its checksum scope is folder-based and covers the declared frozen technical-artifact folders.
+- Root-level documentation and the docs/ folder remain outside that exact-byte checksum scope.

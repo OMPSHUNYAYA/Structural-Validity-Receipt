@@ -1,0 +1,15 @@
+{
+  "schema": "SVR-EVIDENCE-MANIFEST-1-D01",
+  "version": "0.3.0",
+  "evidence_profile": "SVR-EVIDENCE-1-D01",
+  "files": [
+    {
+      "filename": "SVR_Verification_Evidence_v0_3_0.json",
+      "purpose": "Machine-readable verification results and assurance boundaries."
+    },
+    {
+      "filename": "SVR_Verification_Summary_v0_3_0.txt",
+      "purpose": "Human-readable summary of the verified reference surfaces."
+    }
+  ]
+}

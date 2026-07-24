@@ -1,0 +1,176 @@
+{
+  "schema": "SVR-CONFORMANCE-CORPUS-MANIFEST-1-D01",
+  "version": "0.3.0",
+  "corpus_profile": "SVR-CORPUS-1-D01",
+  "validity_profile_id": "5b175723236bf87615f842c559036fa10058b82fb229017a8d6910622746b426",
+  "conforming_count": 5,
+  "hostile_count": 12,
+  "vector_count": 17,
+  "vectors": [
+    {
+      "vector_id": "SVR-CORPUS-C01",
+      "class": "CONFORMING",
+      "relative_path": "conforming/SVR_Corpus_C01_01_Current_Baseline_v0_3_0.json",
+      "expected_verification_status": "PASS",
+      "expected_validity_state": "CURRENT",
+      "expected_structural_age": 0,
+      "sha256": "25d94b95326c47ed5e8ac40e4623c9a1bae05b6b2da4761d07abc2fa89cdffba",
+      "target_boundary": "REFERENCE_CASE"
+    },
+    {
+      "vector_id": "SVR-CORPUS-C02",
+      "class": "CONFORMING",
+      "relative_path": "conforming/SVR_Corpus_C02_02_Current_After_Relevant_Change_v0_3_0.json",
+      "expected_verification_status": "PASS",
+      "expected_validity_state": "CURRENT",
+      "expected_structural_age": 1,
+      "sha256": "9bb591861465e653ca4c16b76aa85c7f667a3060224be97c076d2e54b51c0a95",
+      "target_boundary": "REFERENCE_CASE"
+    },
+    {
+      "vector_id": "SVR-CORPUS-C03",
+      "class": "CONFORMING",
+      "relative_path": "conforming/SVR_Corpus_C03_03_Stale_After_Invalidating_Change_v0_3_0.json",
+      "expected_verification_status": "PASS",
+      "expected_validity_state": "STALE",
+      "expected_structural_age": 1,
+      "sha256": "faaa05755cca771b0de85a09fad5191b8e55130af48249eddd86921506748bad",
+      "target_boundary": "REFERENCE_CASE"
+    },
+    {
+      "vector_id": "SVR-CORPUS-C04",
+      "class": "CONFORMING",
+      "relative_path": "conforming/SVR_Corpus_C04_04_Conflict_v0_3_0.json",
+      "expected_verification_status": "PASS",
+      "expected_validity_state": "CONFLICT",
+      "expected_structural_age": 0,
+      "sha256": "6b8e0e51b50cc652c2ae94e7ad80f292485b506f39bc06aa78c33d59c349b255",
+      "target_boundary": "REFERENCE_CASE"
+    },
+    {
+      "vector_id": "SVR-CORPUS-C05",
+      "class": "CONFORMING",
+      "relative_path": "conforming/SVR_Corpus_C05_05_Incomplete_v0_3_0.json",
+      "expected_verification_status": "PASS",
+      "expected_validity_state": "INCOMPLETE",
+      "expected_structural_age": 1,
+      "sha256": "07ceb8fe4d44cffd47342be9e0bc78254d9b13cb1d1722f23a4314143a49ae22",
+      "target_boundary": "REFERENCE_CASE"
+    },
+    {
+      "vector_id": "SVR-CORPUS-H01",
+      "class": "HOSTILE",
+      "relative_path": "hostile/SVR_Corpus_H01_Claim_Text_Tamper_v0_3_0.json",
+      "expected_verification_status": "FAIL",
+      "sha256": "5312b23f59cb3ddb47ba1b15c008ea4652b0014df25bf6a1ea4a138462e119ae",
+      "target_boundary": "CLAIM_IDENTITY",
+      "observed_failed_check_count": 4
+    },
+    {
+      "vector_id": "SVR-CORPUS-H02",
+      "class": "HOSTILE",
+      "relative_path": "hostile/SVR_Corpus_H02_Profile_Rule_Tamper_v0_3_0.json",
+      "expected_verification_status": "FAIL",
+      "sha256": "3a2914b924185c3896cf53e2daa886e2b75b67b8318e4b877ff5ddf5b6a39f51",
+      "target_boundary": "PROFILE_IDENTITY",
+      "observed_failed_check_count": 4
+    },
+    {
+      "vector_id": "SVR-CORPUS-H03",
+      "class": "HOSTILE",
+      "relative_path": "hostile/SVR_Corpus_H03_Baseline_State_Tamper_v0_3_0.json",
+      "expected_verification_status": "FAIL",
+      "sha256": "d3b2e4665848b1a5e5fe5326052b543ffe3244eda791ed2a0c7ad2ec53778e93",
+      "target_boundary": "BASELINE_IDENTITY",
+      "observed_failed_check_count": 4
+    },
+    {
+      "vector_id": "SVR-CORPUS-H04",
+      "class": "HOSTILE",
+      "relative_path": "hostile/SVR_Corpus_H04_Current_State_Tamper_v0_3_0.json",
+      "expected_verification_status": "FAIL",
+      "sha256": "ff9919572ce57868a2cb1688ed87f6bd27daf5e943dbe4f22611f447c3a926ed",
+      "target_boundary": "CURRENT_STATE_RECONSTRUCTION",
+      "observed_failed_check_count": 3
+    },
+    {
+      "vector_id": "SVR-CORPUS-H05",
+      "class": "HOSTILE",
+      "relative_path": "hostile/SVR_Corpus_H05_Structural_Age_Mismatch_v0_3_0.json",
+      "expected_verification_status": "FAIL",
+      "sha256": "630d5d1b265aadecb6c056502386349bea147bdfbb9169665fe899ba812b28a2",
+      "target_boundary": "STRUCTURAL_AGE",
+      "observed_failed_check_count": 4
+    },
+    {
+      "vector_id": "SVR-CORPUS-H06",
+      "class": "HOSTILE",
+      "relative_path": "hostile/SVR_Corpus_H06_Validity_State_Mismatch_v0_3_0.json",
+      "expected_verification_status": "FAIL",
+      "sha256": "ebeafa4297c1afb32666ee171fb6355299e48413445cc8a4e7ffab113e12d934",
+      "target_boundary": "VALIDITY_RECONSTRUCTION",
+      "observed_failed_check_count": 4
+    },
+    {
+      "vector_id": "SVR-CORPUS-H07",
+      "class": "HOSTILE",
+      "relative_path": "hostile/SVR_Corpus_H07_Receipt_Identity_Tamper_v0_3_0.json",
+      "expected_verification_status": "FAIL",
+      "sha256": "3d9f9aae1a02e6aa6666e0506cb9edc9fd1c13c3e6328f02be82de3448c6d604",
+      "target_boundary": "RECEIPT_IDENTITY",
+      "observed_failed_check_count": 2
+    },
+    {
+      "vector_id": "SVR-CORPUS-H08",
+      "class": "HOSTILE",
+      "relative_path": "hostile/SVR_Corpus_H08_Bundle_Identity_Tamper_v0_3_0.json",
+      "expected_verification_status": "FAIL",
+      "sha256": "94dbd48a0d09fd4271f564deb8b42402ba1a364669f16e3fc910874ca640fbac",
+      "target_boundary": "BUNDLE_IDENTITY",
+      "observed_failed_check_count": 1
+    },
+    {
+      "vector_id": "SVR-CORPUS-H09",
+      "class": "HOSTILE",
+      "relative_path": "hostile/SVR_Corpus_H09_Transition_Classification_Contradiction_v0_3_0.json",
+      "expected_verification_status": "FAIL",
+      "sha256": "f98430d90270a031293be35d4042e0117857cdf5b36563403aa4eda8988c87a1",
+      "target_boundary": "TRANSITION_SEMANTICS",
+      "observed_failed_check_count": 3
+    },
+    {
+      "vector_id": "SVR-CORPUS-H10",
+      "class": "HOSTILE",
+      "relative_path": "hostile/SVR_Corpus_H10_Duplicate_Advances_Progression_v0_3_0.json",
+      "expected_verification_status": "FAIL",
+      "sha256": "9bc3e047e1975833a4a4c5d599b452ff6aa6db1c71c2cff122ec0899b28eeb6c",
+      "target_boundary": "DUPLICATE_IMMUNITY",
+      "observed_failed_check_count": 4
+    },
+    {
+      "vector_id": "SVR-CORPUS-H11",
+      "class": "HOSTILE",
+      "relative_path": "hostile/SVR_Corpus_H11_Conflict_Forced_As_Accepted_v0_3_0.json",
+      "expected_verification_status": "FAIL",
+      "sha256": "6afe19883a69a1ced265bb3b22cc72ee01b797a6c2cf79b69b8ca7464af06543",
+      "target_boundary": "CONFLICT_BOUNDARY",
+      "observed_failed_check_count": 4
+    },
+    {
+      "vector_id": "SVR-CORPUS-H12",
+      "class": "HOSTILE",
+      "relative_path": "hostile/SVR_Corpus_H12_Incomplete_Forced_Current_v0_3_0.json",
+      "expected_verification_status": "FAIL",
+      "sha256": "557a967116b6855cf9b3d588e6d76b828db030fc86883354f79e84bb4de88f12",
+      "target_boundary": "INCOMPLETE_BOUNDARY",
+      "observed_failed_check_count": 4
+    }
+  ],
+  "expected_summary": {
+    "conforming_pass": 5,
+    "hostile_fail": 12,
+    "unexpected_acceptance": 0
+  },
+  "conformance_corpus_manifest_id": "de401b3cc154c1f7ebcefeadcea15f1547b829ca1f5e4170ee7df6122d407e2d",
+  "identity_rule": "conformance_corpus_manifest_id = SHA256(canonical(manifest_subject_without_conformance_corpus_manifest_id_and_identity_rule))"
+}

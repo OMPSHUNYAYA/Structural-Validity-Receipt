@@ -1,0 +1,24 @@
+{
+  "schema": "SVR-VALIDITY-PROFILE-MANIFEST-1-D01",
+  "version": "0.3.0",
+  "profile_count": 1,
+  "profiles": [
+    {
+      "profile_code": "SVR-PROFILE-1-D01",
+      "name": "Supplier Selection Validity",
+      "relative_path": "profiles/SVR_Supplier_Selection_Validity_Profile_v0_3_0.json",
+      "validity_profile_id": "5b175723236bf87615f842c559036fa10058b82fb229017a8d6910622746b426",
+      "required_dependency_count": 6,
+      "result_states": [
+        "CURRENT",
+        "STALE",
+        "INCOMPLETE",
+        "CONFLICT",
+        "UNSUPPORTED"
+      ],
+      "execution_authority": "NONE"
+    }
+  ],
+  "validity_profile_manifest_set_id": "babeb43bf891e3c8ed79f1fb61a98498d42b57ef780e323712490f6af1d71734",
+  "identity_rule": "validity_profile_manifest_set_id = SHA256(canonical(manifest_subject_without_validity_profile_manifest_set_id_and_identity_rule))"
+}

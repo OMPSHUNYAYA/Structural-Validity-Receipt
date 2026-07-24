@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:shunyaya:svr:schema:dependency-state:1-d01",
+  "title": "Structural Validity Receipt Supplier Dependency State Schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "supplier_A",
+    "supplier_B",
+    "supplier_C"
+  ],
+  "properties": {
+    "supplier_A": {
+      "$ref": "#/$defs/supplier"
+    },
+    "supplier_B": {
+      "$ref": "#/$defs/supplier"
+    },
+    "supplier_C": {
+      "$ref": "#/$defs/supplier"
+    }
+  },
+  "$defs": {
+    "supplier": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "price",
+        "eligible"
+      ],
+      "properties": {
+        "price": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "eligible": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}

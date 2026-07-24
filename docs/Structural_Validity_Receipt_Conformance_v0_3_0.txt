@@ -1,0 +1,1323 @@
+STRUCTURAL VALIDITY RECEIPT
+CONFORMANCE SPECIFICATION v0.3.0
+
+Shunyaya Framework
+
+
+1. PURPOSE
+
+This document defines conformance requirements for Structural Validity Receipt (SVR) v0.3.0.
+
+It specifies the minimum structural, behavioral, identity, verification, and authority conditions required for an implementation or verification bundle to claim conformance with the bounded v0.3.0 reference model.
+
+This specification is intentionally scoped.
+
+Conformance with this document does not establish:
+
+- factual truth;
+- authenticity;
+- approval;
+- legal validity;
+- regulatory compliance;
+- safety certification;
+- execution authority;
+- third-party certification.
+
+The current reference profile is bounded to the supplier-selection validity model.
+
+
+2. CORE CONFORMANCE PRINCIPLE
+
+An SVR-conformant implementation MUST preserve the distinction between:
+
+chronological time
+
+global accepted structural progression
+
+claim-specific structural age
+
+claim-specific structural validity
+
+The following equivalences MUST NOT be assumed:
+
+chronological age = structural age
+
+global structural progression = claim-specific structural age
+
+structural age > 0 = STALE
+
+relevant change = automatic invalidation
+
+
+3. REQUIRED CORE PROFILES
+
+A conformant v0.3.0 implementation MUST identify the governing profiles used by the bounded reference model.
+
+Current identifiers:
+
+Core:
+SVR-CORE-1-D01
+
+Validity profile:
+SVR-PROFILE-1-D01
+
+Audit:
+SVR-AUDIT-1-D02
+
+Receipt:
+SVR-RECEIPT-1-D01
+
+Verification bundle:
+SVR-BUNDLE-1-D01
+
+Verification result:
+SVR-VERIFICATION-RESULT-1-D01
+
+Corpus:
+SVR-CORPUS-1-D01
+
+Bridge:
+SVR-BRIDGE-1-D01
+
+A verifier MUST reject or mark unsupported any input that claims compatibility with an unknown or unsupported governing profile where the profile affects interpretation.
+
+
+4. ESTABLISHED RESULT REQUIREMENT
+
+The current reference conformance model is bounded to the established result:
+
+Supplier B is the lowest-cost eligible supplier.
+
+A conformant implementation MUST NOT silently substitute a different claim while continuing to use the same bounded reference validity profile.
+
+A different claim requires:
+
+- a separately declared profile;
+- an independently identifiable profile subject;
+- compatible resolver logic;
+- corresponding verification material.
+
+
+5. REQUIRED DEPENDENCY CLOSURE
+
+The current reference profile requires exactly these six dependencies:
+
+supplier_A.price
+
+supplier_A.eligibility
+
+supplier_B.price
+
+supplier_B.eligibility
+
+supplier_C.price
+
+supplier_C.eligibility
+
+A conformant implementation MUST treat this dependency closure as complete for the bounded reference profile.
+
+A result-relevant transition under this profile MUST identify one of these declared dependencies.
+
+A transition outside this closure MUST NOT advance claim-specific structural age.
+
+In this specification, complete means complete relative to the identified bounded reference profile. It does not establish that every possible real-world dependency of a broader supplier-selection decision has been discovered.
+
+
+6. BASELINE STATE REQUIREMENT
+
+The current reference baseline is:
+
+Supplier A:
+price = 120
+eligible = true
+
+Supplier B:
+price = 100
+eligible = true
+
+Supplier C:
+price = 130
+eligible = true
+
+A conformant reference bundle MUST carry a complete baseline dependency state.
+
+The baseline MUST be sufficient to evaluate the declared validity invariant.
+
+A malformed or incomplete baseline MUST be rejected before normal result reconstruction.
+
+
+7. VALIDITY INVARIANT
+
+The current reference validity invariant is:
+
+Supplier B remains CURRENT iff Supplier B is eligible and no other eligible supplier has a lower current price.
+
+The current tie policy is:
+
+CURRENT_IF_NO_ELIGIBLE_SUPPLIER_HAS_STRICTLY_LOWER_PRICE
+
+Therefore:
+
+- Supplier B MAY remain CURRENT when another eligible supplier has the same price;
+- Supplier B MUST become STALE when another eligible supplier has a strictly lower price;
+- Supplier B MUST become STALE when Supplier B is not eligible and the state is otherwise complete and conflict-free.
+
+
+8. REQUIRED RESULT STATES
+
+A conformant implementation MUST support the following result states for the bounded v0.3.0 model:
+
+CURRENT
+
+STALE
+
+INCOMPLETE
+
+CONFLICT
+
+UNSUPPORTED
+
+The implementation MUST NOT collapse these states into one generic failure or success state where doing so would erase their declared semantics.
+
+
+9. CURRENT STATE
+
+CURRENT means:
+
+The established result still satisfies the declared validity invariant against the current admissible dependency state.
+
+CURRENT MUST NOT be interpreted as:
+
+- factually true;
+- authentic;
+- approved;
+- legally valid;
+- safe;
+- executable.
+
+A conformant implementation MUST allow:
+
+structural_age > 0
+and
+validity_state = CURRENT
+
+when relevant accepted change occurred but the established result survived re-evaluation.
+
+
+10. STALE STATE
+
+STALE means:
+
+The established result no longer satisfies the declared validity invariant against the current admissible dependency state.
+
+STALE MUST be based on invariant failure, not elapsed chronological time alone.
+
+A conformant STALE result SHOULD carry a witness sufficient to identify why the invariant no longer holds.
+
+
+11. INCOMPLETE STATE
+
+INCOMPLETE means:
+
+At least one required current dependency is unavailable.
+
+A conformant implementation MUST NOT silently infer a missing required dependency.
+
+A conformant implementation MUST identify the missing dependency or dependencies in the result witness where possible.
+
+
+12. CONFLICT STATE
+
+CONFLICT means:
+
+Incompatible current evidence prevents one admissible current dependency state from being forced.
+
+A conformant implementation MUST NOT silently choose one conflicting value.
+
+Under the current reference model:
+
+- conflict evidence does not advance global structural time;
+- conflict evidence does not advance structural age;
+- conflict evidence does not overwrite the accepted current dependency value.
+
+A conformant implementation MUST preserve these semantics for the bounded v0.3.0 profile.
+
+
+13. UNSUPPORTED STATE
+
+UNSUPPORTED is used when the requested evaluation is outside the bounded supported model.
+
+Examples may include:
+
+- unsupported claim;
+- unsupported validity profile;
+- unsupported transition type;
+- unsupported dependency model;
+- incompatible schema version.
+
+An implementation MAY reject unsupported input before producing a normal validity receipt, provided the refusal is explicit.
+
+
+14. RESOLUTION PRECEDENCE
+
+A conformant resolver MUST apply the current reference precedence:
+
+1. unresolved conflict check;
+2. missing required dependency check;
+3. validity invariant evaluation.
+
+Therefore:
+
+conflict -> CONFLICT
+
+else missing required dependency -> INCOMPLETE
+
+else invariant holds -> CURRENT
+
+else -> STALE
+
+
+15. STRUCTURAL AGE
+
+Structural age MUST be represented as the count of accepted result-relevant transitions since the baseline.
+
+Conceptually:
+
+structural_age = count(accepted result-relevant transitions since baseline)
+
+Structural age MUST NOT be derived from:
+
+- elapsed time;
+- wall-clock age;
+- event count alone;
+- global structural time alone;
+- duplicate replay.
+
+A conformant implementation MUST preserve structural age across unrelated accepted changes and duplicate replay.
+
+
+16. GLOBAL STRUCTURAL PROGRESSION
+
+The current reference implementation exposes global STIME as a bounded count of accepted structural progression.
+
+A conformant implementation MUST preserve the distinction:
+
+global progression may advance
+while
+claim-specific structural age remains unchanged
+
+An accepted change outside the declared dependency closure MAY advance global STIME.
+
+Such a change MUST NOT advance structural age under the current profile.
+
+
+17. CHRONOLOGICAL TIME
+
+Chronological time is independent of structural progression.
+
+A conformant chronological-only action MUST NOT:
+
+- advance global STIME;
+- advance structural age;
+- directly alter validity state.
+
+Chronological rules MAY exist separately in another profile or domain.
+
+They MUST NOT be silently substituted for structural validity rules.
+
+
+18. REQUIRED TRANSITION CLASSES
+
+The bounded v0.3.0 reference model recognizes:
+
+CHRONOLOGICAL_TIME_ONLY
+
+OUTSIDE_DEPENDENCY_CLOSURE
+
+DUPLICATE
+
+RELEVANT_RESULT_PRESERVING_CHANGE
+
+RELEVANT_RESULT_INVALIDATING_CHANGE
+
+MISSING_REQUIRED_CURRENT_STATE
+
+CONFLICTING_CHANGE
+
+DUPLICATE_CONFLICT_EVIDENCE
+
+BLOCKED_BY_CONFLICT
+
+A conformant verifier MUST reject or mark unsupported an unknown transition classification where interpretation is required.
+
+
+19. CHRONOLOGICAL_TIME_ONLY SEMANTICS
+
+Required semantics:
+
+accepted = false
+
+relevant = false
+
+global STIME delta = 0
+
+structural age delta = 0
+
+Chronological age MAY increase independently.
+
+
+20. OUTSIDE_DEPENDENCY_CLOSURE SEMANTICS
+
+Required semantics:
+
+accepted = true
+
+relevant = false
+
+global STIME delta = +1
+
+structural age delta = 0
+
+The current dependency state for the declared closure MUST remain unchanged.
+
+
+21. DUPLICATE SEMANTICS
+
+Required semantics:
+
+accepted = false
+
+global STIME delta = 0
+
+structural age delta = 0
+
+For a duplicate targeting a declared dependency:
+
+before value MUST equal the current dependency value
+
+after value MUST equal the current dependency value
+
+Repeated duplicate replay MUST NOT create new progression.
+
+
+22. RELEVANT_RESULT_PRESERVING_CHANGE SEMANTICS
+
+Required semantics:
+
+accepted = true
+
+relevant = true
+
+global STIME delta = +1
+
+structural age delta = +1
+
+re-evaluated validity = CURRENT
+
+A conformant verifier MUST reject a transition carrying this classification when the reconstructed post-transition state is not CURRENT.
+
+
+23. RELEVANT_RESULT_INVALIDATING_CHANGE SEMANTICS
+
+Required semantics:
+
+accepted = true
+
+relevant = true
+
+global STIME delta = +1
+
+structural age delta = +1
+
+re-evaluated validity = STALE
+
+A conformant verifier MUST reject a transition carrying this classification when the reconstructed post-transition state is not STALE.
+
+
+24. MISSING_REQUIRED_CURRENT_STATE SEMANTICS
+
+Required semantics:
+
+accepted = true
+
+relevant = true
+
+global STIME delta = +1
+
+structural age delta = +1
+
+re-evaluated validity = INCOMPLETE
+
+The affected required dependency MUST become unavailable in the current bounded representation.
+
+
+25. CONFLICTING_CHANGE SEMANTICS
+
+Required semantics:
+
+accepted = false
+
+relevant = true
+
+global STIME delta = 0
+
+structural age delta = 0
+
+re-evaluated validity = CONFLICT
+
+The conflicting value MUST NOT replace the accepted current dependency value.
+
+
+26. DUPLICATE_CONFLICT_EVIDENCE SEMANTICS
+
+A duplicate-conflict-evidence transition requires an already active conflict.
+
+It MUST NOT create accepted structural progression.
+
+It MUST NOT advance structural age.
+
+
+27. BLOCKED_BY_CONFLICT SEMANTICS
+
+A blocked-by-conflict transition requires an already active unresolved conflict.
+
+The blocked operation MUST NOT:
+
+- mutate the accepted current dependency state;
+- advance global STIME;
+- advance structural age.
+
+The refusal or blocked event SHOULD remain inspectable.
+
+
+28. TRANSITION ORDER CONFORMANCE
+
+Each transition MUST declare progression fields consistent with reconstructed state.
+
+A verifier MUST compare:
+
+global_stime_before
+
+global_stime_after
+
+structural_age_before
+
+structural_age_after
+
+against independently reconstructed values.
+
+A mismatch MUST cause verification failure.
+
+
+29. TRANSITION ID UNIQUENESS
+
+Within one verification bundle, transition identifiers MUST be unique.
+
+A duplicate transition identifier MUST cause verification failure or explicit refusal.
+
+
+30. CURRENT STATE RECONSTRUCTION
+
+A verifier MUST reconstruct the current dependency state from:
+
+baseline state
++
+declared transition sequence
+
+The supplied current dependency state MUST match the independently reconstructed state.
+
+A mismatch MUST cause verification failure.
+
+
+31. CONFLICT RECONSTRUCTION
+
+A verifier MUST independently reconstruct active conflict state from the declared transition sequence.
+
+The receipt conflict field MUST match the reconstructed conflict.
+
+A mismatch MUST cause verification failure.
+
+
+32. CLAIM IDENTITY
+
+The current reference claim identity is derived from the canonical claim subject.
+
+Conceptually:
+
+claim_id = SHA256(canonical({claim: claim_text}))
+
+A conformant verifier MUST independently reconstruct the claim identity.
+
+A mismatch MUST cause verification failure.
+
+
+33. VALIDITY PROFILE IDENTITY
+
+The validity profile identity MUST be derived from the canonical profile subject excluding self-referential identity metadata.
+
+Conceptually:
+
+validity_profile_id = SHA256(canonical(validity_profile_subject))
+
+A conformant verifier MUST:
+
+- reconstruct the profile identity;
+- compare it with the declared identity;
+- confirm that the profile identity is supported for the bounded verifier path.
+
+A mismatch MUST cause verification failure.
+
+
+34. BASELINE DEPENDENCY IDENTITY
+
+A conformant verifier MUST independently reconstruct the baseline dependency state identity.
+
+The claim baseline identity and receipt baseline identity MUST agree with the reconstructed baseline identity.
+
+
+35. CURRENT DEPENDENCY IDENTITY
+
+The current dependency identity MUST bind:
+
+current dependency state
++
+current conflict state
+
+Conceptually:
+
+current_dependency_state_id =
+SHA256(canonical({current: current_state, conflict: conflict_state}))
+
+A conformant verifier MUST independently reconstruct this identity.
+
+
+36. ACCEPTED CHANGE-SET IDENTITY
+
+The accepted change-set identity MUST be derived only from accepted transitions.
+
+Chronological-only transitions, duplicates, conflict evidence that is not accepted, and blocked operations MUST NOT be included as accepted transitions.
+
+A conformant verifier MUST independently reconstruct the accepted transition set and its identity.
+
+
+37. VALIDITY RESULT IDENTITY
+
+The current reference validity result identity binds:
+
+- claim identity;
+- validity profile identity;
+- baseline dependency state identity;
+- current dependency state identity;
+- structural age;
+- validity state;
+- witness.
+
+A conformant verifier MUST independently reconstruct this identity.
+
+A mismatch MUST cause verification failure.
+
+
+38. VALIDITY RECEIPT IDENTITY
+
+The validity receipt identity MUST be computed from the canonical receipt subject excluding the receipt identity field itself.
+
+A conformant verifier MUST independently reconstruct the receipt identity.
+
+A mismatch MUST cause verification failure.
+
+
+39. VERIFICATION BUNDLE IDENTITY
+
+The verification bundle identity MUST be computed from the canonical bundle subject excluding the bundle identity field itself.
+
+A conformant verifier MUST independently reconstruct the bundle identity.
+
+A mismatch MUST cause verification failure.
+
+
+40. RECEIPT CONFORMANCE
+
+A conformant v0.3.0 receipt MUST identify:
+
+- schema;
+- version;
+- core profile;
+- claim;
+- claim identity;
+- validity profile identity;
+- baseline dependency state identity;
+- current dependency state identity;
+- structural age;
+- validity state;
+- witness;
+- validity result identity;
+- baseline global STIME;
+- current global STIME;
+- chronological age;
+- accepted global transition count;
+- accepted result-relevant transition count;
+- unrelated accepted change count;
+- duplicate count;
+- conflict state where applicable;
+- accepted change-set identity;
+- validity receipt identity.
+
+
+41. VERIFICATION BUNDLE CONFORMANCE
+
+A conformant verification bundle MUST carry:
+
+- bundle schema;
+- version;
+- bundle profile;
+- claim object;
+- identified validity profile;
+- baseline dependency state;
+- current dependency state;
+- transition sequence;
+- validity receipt;
+- bundle identity.
+
+Limitations SHOULD be declared.
+
+
+42. WITNESS CONFORMANCE
+
+A verifier MUST independently reconstruct the expected validity witness for the bounded reference profile.
+
+The supplied witness MUST match the reconstructed witness.
+
+A mismatch MUST cause verification failure.
+
+This prevents a producer from attaching a witness that contradicts the reconstructed result.
+
+
+43. REFERENCE EXAMPLE CONFORMANCE
+
+The current reference example set contains five conforming bundles.
+
+Expected outcomes:
+
+Example 1:
+CURRENT
+structural age 0
+
+Example 2:
+CURRENT
+structural age 1
+
+Example 3:
+STALE
+structural age 1
+
+Example 4:
+CONFLICT
+structural age 0
+
+Example 5:
+INCOMPLETE
+structural age 1
+
+A conformant v0.3.0 verifier SHOULD accept all five reference examples.
+
+
+44. CONFORMANCE CORPUS
+
+The current corpus profile is:
+
+SVR-CORPUS-1-D01
+
+The corpus contains:
+
+5 conforming vectors
+
+12 hostile vectors
+
+17 total vectors
+
+A conformant corpus verification run MUST produce:
+
+5/5 conforming PASS
+
+12/12 hostile FAIL as expected
+
+unexpected acceptance = 0
+
+
+45. HOSTILE VECTOR REQUIREMENTS
+
+The current hostile corpus exercises:
+
+- claim text tampering;
+- profile rule tampering;
+- baseline state tampering;
+- current state tampering;
+- structural age mismatch;
+- validity state mismatch;
+- receipt identity tampering;
+- bundle identity tampering;
+- transition classification contradiction;
+- duplicate progression;
+- forced conflict progression;
+- incomplete state forced to CURRENT.
+
+A conformant verifier MUST reject each current hostile vector.
+
+
+46. CORPUS MANIFEST CONFORMANCE
+
+A corpus-capable verifier MUST validate:
+
+- corpus manifest presence;
+- corpus manifest schema;
+- corpus version;
+- corpus profile;
+- validity profile identity;
+- declared vector count;
+- conforming vector count;
+- hostile vector count;
+- declared expected outcomes.
+
+Where file integrity metadata is declared inside the corpus manifest, a corpus-capable verifier MUST validate it.
+
+
+47. REFERENCE BROWSER DEMO CONFORMANCE
+
+The current browser reference implementation exposes a grouped audit under:
+
+SVR-AUDIT-1-D02
+
+Current expected full result:
+
+156/156 PASS
+
+Current audit groups:
+
+CORE
+15/15 PASS
+
+TIME_AND_RELEVANCE
+20/20 PASS
+
+VALIDITY_STATES
+23/23 PASS
+
+IDENTITY
+34/34 PASS
+
+REGRESSIONS
+37/37 PASS
+
+FEATURE_COVERAGE
+27/27 PASS
+
+
+48. PYTHON VERIFIER CONFORMANCE
+
+The current independent Python verifier MUST support:
+
+--self-test
+
+--bundle
+
+--examples-dir
+
+--corpus
+
+--json
+
+The current repository reference execution has demonstrated:
+
+self-test:
+22/22 PASS
+
+corpus:
+100/100 PASS
+
+A conformant implementation MAY expose additional options.
+
+
+49. STANDALONE BROWSER VERIFIER CONFORMANCE
+
+The standalone browser verifier MUST support:
+
+- loading one verification bundle;
+- verifying the loaded bundle;
+- displaying a machine-readable verification result;
+- displaying per-check PASS/FAIL details;
+- self-test execution;
+- loading the conformance corpus folder;
+- verifying corpus expected outcomes.
+
+The current reference corpus result is:
+
+100/100 PASS
+
+with:
+
+5/5 conforming PASS
+
+12/12 hostile FAIL as expected
+
+unexpected acceptance = 0
+
+
+50. BRIDGE CONFORMANCE
+
+The current bridge profile is:
+
+SVR-BRIDGE-1-D01
+
+A conformant bridge MUST preserve one of these origin classes:
+
+NATIVE
+
+DERIVED
+
+WRAPPED
+
+A conformant bridge MUST declare:
+
+semantic_equivalence = NOT_ASSUMED
+
+A conformant bridge MUST NOT silently grant execution authority.
+
+
+51. BRIDGE OUTPUT REQUIREMENTS
+
+A conformant bridge result MUST preserve:
+
+- source origin class;
+- semantic equivalence declaration;
+- source subject identity;
+- generated verification bundle;
+- bridge receipt;
+- generated bundle identity;
+- generated validity receipt identity;
+- bridge receipt identity;
+- bridge result identity.
+
+The bridge-generated verification bundle MUST be independently verifiable.
+
+
+52. BRIDGE REFUSAL REQUIREMENTS
+
+The current bounded bridge MUST refuse:
+
+- unknown origin class;
+- semantic equivalence escalation;
+- unsupported claim;
+- malformed baseline state;
+- unsupported transition classification;
+- duplicate transition identifier;
+- contradictory progression fields;
+- result-relevant dependency outside the declared closure;
+- accepted mutation while unresolved conflict remains active.
+
+A conformant bridge MUST make refusal explicit.
+
+
+53. BRIDGE SELF-TEST
+
+The current bridge reference implementation has demonstrated:
+
+28/28 PASS
+
+A bridge implementation claiming compatibility with the current bounded reference model SHOULD provide equivalent coverage for:
+
+- origin preservation;
+- semantic equivalence boundary;
+- no execution authority;
+- CURRENT;
+- STALE;
+- CONFLICT;
+- INCOMPLETE;
+- unrelated change;
+- duplicate replay;
+- deterministic bridge result construction;
+- refusal boundaries.
+
+
+54. AUTHORITY BOUNDARY
+
+Every conformant implementation MUST preserve the following separation:
+
+structural validity != factual truth
+
+structural validity != authenticity
+
+structural validity != approval
+
+structural validity != legal validity
+
+structural validity != safety certification
+
+structural validity != execution authority
+
+The current reference implementation declares:
+
+execution_authority = NONE
+
+
+55. THIRD-PARTY CLAIM BOUNDARY
+
+The current reference materials declare:
+
+third_party_verification = NOT_CLAIMED
+
+An implementation MUST NOT represent the current reference checks as third-party certification unless such verification actually exists and is separately documented.
+
+
+56. ERROR HANDLING
+
+A conformant verifier SHOULD fail closed on malformed or contradictory bounded input.
+
+Examples include:
+
+- malformed JSON;
+- unsupported schema;
+- unsupported version;
+- missing required object;
+- invalid dependency-state shape;
+- impossible transition progression;
+- identity mismatch;
+- reconstructed state mismatch;
+- reconstructed validity mismatch.
+
+Silent acceptance is non-conformant.
+
+
+57. DETERMINISM REQUIREMENT
+
+For the same canonical bounded input structure and same identified validity profile, a conformant implementation MUST produce the same bounded validity result.
+
+Conceptually:
+
+same canonical bundle structure
++
+same identified validity profile
+->
+same reconstructed validity result
+
+Identity generation MUST also be deterministic under the declared canonicalization rule.
+
+
+58. NO SILENT RETARGETING
+
+A conformant implementation MUST NOT silently reinterpret the claim, dependency closure, or validity profile.
+
+If input points to an unsupported or differently scoped validity question, the implementation MUST reject it or return UNSUPPORTED.
+
+
+59. NO SILENT DEPENDENCY EXPANSION
+
+A conformant implementation MUST NOT silently add undeclared dependencies to the bounded reference validity calculation.
+
+A new dependency requirement requires an explicitly revised profile.
+
+
+60. NO SILENT DEPENDENCY OMISSION
+
+A conformant implementation MUST NOT silently ignore a declared required dependency.
+
+If a required dependency is unavailable, the result MUST become INCOMPLETE unless a different identified profile explicitly defines another behavior.
+
+
+61. NO SILENT CONFLICT COLLAPSE
+
+A conformant implementation MUST NOT collapse incompatible current evidence into one accepted value without an explicit conflict-resolution rule outside the current bounded reference profile.
+
+The current bounded result is CONFLICT.
+
+
+62. NO DUPLICATE-DRIVEN AGING
+
+A conformant implementation MUST NOT increment structural age because an exact duplicate was replayed.
+
+Repeated duplicate replay MUST preserve:
+
+global STIME
+
+structural age
+
+current dependency state
+
+validity result
+
+
+63. RESULT-PRESERVING CHANGE REQUIREMENT
+
+A conformant implementation MUST explicitly support the case:
+
+structural_age > 0
+and
+validity_state = CURRENT
+
+This is a defining behavior of the current reference architecture.
+
+An implementation that maps every relevant accepted change directly to STALE is non-conformant.
+
+
+64. STALE RESTORATION
+
+The current reference behavior permits a later relevant accepted change to restore:
+
+STALE -> CURRENT
+
+provided the declared validity invariant becomes true again.
+
+Structural age continues to increase.
+
+A conformant implementation MUST preserve this behavior for equivalent transition sequences.
+
+
+65. RESET CONFORMANCE FOR THE REFERENCE DEMO
+
+The reference browser demonstration reset action MUST restore:
+
+baseline dependency state
+
+global STIME = 42
+
+structural age = 0
+
+chronological age = 0
+
+validity = CURRENT
+
+no active conflict
+
+empty event ledger
+
+zero duplicate count
+
+zero unrelated count
+
+zero relevant accepted count
+
+
+66. FEATURE SURFACE CONFORMANCE
+
+The current browser reference demonstration exposes eight primary actions:
+
+Advance Chronological Time
+
+Apply Unrelated Change
+
+Replay Exact Duplicate
+
+Lower Supplier B Price to 90
+
+Raise Supplier B Price to 150
+
+Introduce Conflicting Price Evidence
+
+Remove Required Eligibility State
+
+Reset Demonstration
+
+The current feature-coverage audit verifies the presence of these actions and the principal display surfaces.
+
+
+67. MACHINE-READABLE RESULT CONFORMANCE
+
+A verifier result SHOULD expose:
+
+- result profile;
+- verifier version;
+- source where applicable;
+- verification status;
+- validity state where applicable;
+- structural age where applicable;
+- passed check count;
+- total check count;
+- failed checks;
+- third-party verification declaration.
+
+Additional fields MAY be included.
+
+
+68. VERIFICATION STATUS
+
+Verification status is separate from validity state.
+
+Examples:
+
+A bundle with:
+
+validity_state = STALE
+
+may still have:
+
+verification_status = PASS
+
+because the verifier successfully reconstructed a valid STALE result.
+
+Likewise:
+
+a hostile bundle may be expected to produce:
+
+verification_status = FAIL
+
+within a corpus run whose overall corpus result is PASS because the hostile vector failed as expected.
+
+
+69. CORPUS EXPECTATION SEMANTICS
+
+For a hostile vector:
+
+expected verification status = FAIL
+
+observed verification status = FAIL
+
+corpus vector status = PASS
+
+This means the verifier correctly rejected the hostile input.
+
+A hostile vector unexpectedly accepted by the verifier MUST increment:
+
+unexpected_acceptance
+
+
+70. EVIDENCE CONFORMANCE
+
+The evidence layer MAY record:
+
+- verification surfaces;
+- check totals;
+- result profiles;
+- assurance boundaries;
+- observed execution outcomes.
+
+The evidence layer SHOULD avoid duplicating exact-byte integrity responsibilities for the frozen technical surface when a separate checksum mechanism is used.
+
+
+71. REPOSITORY INTEGRITY SEPARATION
+
+Exact-byte integrity for the frozen technical surface is separate from SVR structural validity semantics.
+
+The root:
+
+SHA256SUMS.txt
+
+records SHA-256 hashes for the declared folder-based checksum scope.
+
+Root-level documentation and the docs/ folder remain outside that exact-byte checksum scope.
+
+Checksum maintenance is outside the runtime validity resolver.
+
+
+72. CONFORMANCE CLAIM LEVELS
+
+A project MAY describe conformance at different levels.
+
+Suggested levels:
+
+CORE MODEL CONFORMANT
+
+Implements the bounded validity states and structural-age semantics.
+
+BUNDLE CONFORMANT
+
+Produces bundles matching the declared verification structure.
+
+VERIFIER CONFORMANT
+
+Independently reconstructs the bounded result and rejects inconsistent bundles.
+
+CORPUS CONFORMANT
+
+Produces the expected result across the frozen conformance corpus.
+
+BRIDGE CONFORMANT
+
+Preserves source origin and produces independently verifiable bundles under the declared bridge boundary.
+
+A claim of one level MUST NOT imply the others unless they are actually satisfied.
+
+
+73. CURRENT REFERENCE CONFORMANCE STATUS
+
+Current observed reference results:
+
+Browser reference demo:
+156/156 PASS
+
+Python verifier self-test:
+22/22 PASS
+
+Python corpus verification:
+100/100 PASS
+
+Python corpus summary:
+5/5 conforming PASS
+12/12 hostile FAIL as expected
+unexpected acceptance 0
+
+Standalone verifier self-test:
+14/14 PASS
+
+Standalone verifier reference bundle:
+76/76 PASS
+
+Standalone browser corpus:
+100/100 PASS
+
+Bridge self-test:
+28/28 PASS
+
+Third-party verification:
+NOT_CLAIMED
+
+
+74. LIMITATIONS
+
+This conformance specification is bounded to SVR v0.3.0.
+
+It does not define:
+
+- universal validity semantics;
+- universal freshness semantics;
+- universal supplier-selection rules;
+- legal validity;
+- evidentiary authenticity;
+- approval authority;
+- execution authority;
+- universal transition models.
+
+Future profiles may define different dependency closures and validity invariants.
+
+Such profiles MUST be separately identified.
+
+
+75. CONFORMANCE SUMMARY
+
+An SVR v0.3.0 conformant system must preserve the following core relationship:
+
+accepted relevant change
+->
+structural age may increase
+
+but:
+
+structural age increase
+->
+does not automatically mean STALE
+
+The resolver must independently determine whether the established result still satisfies its declared validity invariant.
+
+The defining bounded behavior is therefore:
+
+time may pass without structural aging
+
+global structure may progress without claim-specific structural aging
+
+claim-specific structural age may increase while validity remains CURRENT
+
+relevant accepted change may make the result STALE
+
+conflict may prevent forced progression
+
+missing required structure may produce INCOMPLETE
+
+independent verification may confirm or reject the declared bundle structure

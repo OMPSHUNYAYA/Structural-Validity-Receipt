@@ -1,0 +1,1253 @@
+STRUCTURAL VALIDITY RECEIPT
+CORE ARCHITECTURE v0.3.0
+
+Shunyaya Framework
+
+
+1. EXECUTIVE SUMMARY
+
+Structural Validity Receipt (SVR) is a bounded structural system for determining whether an established result remains usable after its declared result-affecting dependencies change.
+
+SVR separates four questions that are often conflated:
+
+- how much chronological time has passed;
+- how much accepted structure has changed globally;
+- how much accepted result-relevant structure has changed for a specific result;
+- whether the established result still satisfies its declared validity invariant.
+
+The central distinction is:
+
+time passing != relevant structure changing
+global change != result-relevant change
+relevant change != automatic invalidation
+
+SVR therefore treats structural age and structural validity as separate outputs.
+
+Structural age tells how much accepted result-relevant change occurred.
+
+Structural validity tells whether the established result survived that change.
+
+A result may remain CURRENT after one or more relevant accepted structural changes when its declared validity invariant still holds.
+
+Likewise, a recently established result may become STALE immediately after one material dependency change.
+
+The current v0.3.0 reference implementation demonstrates this model through a bounded supplier-selection case and provides:
+
+- a browser reference implementation;
+- an identified validity profile;
+- machine-readable schemas;
+- reference verification bundles;
+- an independent Python verifier;
+- a standalone browser verifier;
+- a frozen conformance corpus;
+- a bridge for bounded one-sided adoption;
+- verification evidence records.
+
+
+2. PROBLEM
+
+Many systems treat age primarily as elapsed chronological time.
+
+Examples include:
+
+- a result is 30 days old;
+- an approval is 2 hours old;
+- a recommendation was generated yesterday;
+- a decision was made 5 seconds ago.
+
+Chronological age can be important, but by itself it does not answer whether the structure that supported the result has materially changed.
+
+A result can be chronologically old while all of its result-affecting dependencies remain unchanged.
+
+A result can also be chronologically new while one material dependency has already changed enough to invalidate it.
+
+SVR introduces a separate structural question:
+
+How much accepted result-relevant structure has changed since the result was established, and does the result still survive those changes?
+
+
+3. RELATIONSHIP TO STRUCTURAL TIME
+
+SVR builds on the structural progression direction explored by STIME.
+
+The conceptual separation is:
+
+chronological time = how much physical duration passed
+
+logical time = how events are ordered
+
+structural time = how much accepted structure has progressed
+
+structural age = how much accepted result-relevant structure changed since a result was established
+
+structural validity = whether the established result still satisfies its declared validity invariant against the current admissible dependency state
+
+This allows the following condition:
+
+global structural progression may advance
+while
+claim-specific structural age remains 0
+
+For example, a system may accept many unrelated state transitions after a result is established.
+
+Those transitions may advance global structural time while leaving the result's declared dependency closure unchanged.
+
+SVR therefore does not derive structural age from global progression alone.
+
+
+4. CORE PRINCIPLE
+
+The governing principle is:
+
+Structural age tells how much relevant accepted change occurred.
+Structural validity tells whether the established result survived that change.
+
+The important implication is:
+
+structural_age > 0 does not automatically imply STALE
+
+A relevant accepted change may preserve the established result.
+
+The resolver must re-evaluate the declared validity invariant against the current admissible dependency state.
+
+
+5. CORE STRUCTURAL MODEL
+
+A bounded SVR instance can be represented as:
+
+SVR = (C, D, B, T, P, V)
+
+where:
+
+C = established claim or result
+
+D = declared result-affecting dependency closure
+
+B = baseline dependency state at establishment
+
+T = structural transition lineage since establishment
+
+P = identified validity profile
+
+V = schemas, rules, identities, receipts, witnesses, and verification material
+
+The resolver operates over these components rather than over elapsed time alone.
+
+
+6. ESTABLISHED RESULT
+
+The established result is the bounded claim whose continued validity is being evaluated.
+
+The current reference result is:
+
+Supplier B is the lowest-cost eligible supplier.
+
+SVR does not establish that this statement is factually true merely because it is structurally CURRENT.
+
+The result is evaluated only against:
+
+- the declared dependency closure;
+- the current admissible dependency state;
+- the identified validity profile;
+- the declared transition lineage;
+- the declared evaluation context.
+
+
+7. RESULT-AFFECTING DEPENDENCY CLOSURE
+
+A validity result is meaningful only when the system declares the complete dependency closure that can affect the bounded result.
+
+The current supplier-selection profile declares six required dependencies:
+
+- supplier_A.price
+- supplier_A.eligibility
+- supplier_B.price
+- supplier_B.eligibility
+- supplier_C.price
+- supplier_C.eligibility
+
+The governing rule is:
+
+Only changes affecting declared required dependencies are result-relevant for this profile.
+
+Changes outside this closure may still be accepted structural changes and may advance global structural time.
+
+They do not automatically advance the result's structural age.
+
+Dependency completeness is a declared boundary in the current model. SVR deterministically resolves validity relative to the identified dependency closure, but does not independently establish that every real-world dependency has been included. A CURRENT result therefore means CURRENT under the declared bounded profile, not universally CURRENT under every possible undeclared dependency.
+
+
+8. MINIMUM SUFFICIENT VALIDITY EVIDENCE
+
+The minimum sufficient evidence for bounded SVR evaluation is:
+
+complete result-affecting dependency closure
++
+baseline dependency state
++
+accepted relevant transition lineage
++
+identified validity profile
++
+current admissible dependency state
++
+declared evaluation context
+
+Absence of required current dependency state produces INCOMPLETE.
+
+Incompatible current evidence produces CONFLICT.
+
+SVR does not silently infer missing dependencies or force one side of unresolved conflicting evidence.
+
+
+9. VALIDITY PROFILE
+
+A validity profile defines the bounded question being resolved.
+
+A profile may declare:
+
+- profile code and version;
+- bounded question;
+- established result;
+- required dependencies;
+- dependency closure rule;
+- accepted transition treatment;
+- relevance rules;
+- validity invariant;
+- tie policy where applicable;
+- conflict rules;
+- missing-state treatment;
+- result states;
+- witness rules;
+- authority boundary;
+- limitations.
+
+The current reference profile is:
+
+SVR-PROFILE-1-D01
+
+Its invariant is:
+
+Supplier B remains CURRENT iff Supplier B is eligible and no other eligible supplier has a lower current price.
+
+The current tie policy is:
+
+CURRENT_IF_NO_ELIGIBLE_SUPPLIER_HAS_STRICTLY_LOWER_PRICE
+
+Therefore, an equal-price eligible competitor does not by itself make the established result STALE.
+
+
+10. PROFILE IDENTITY
+
+The validity profile is independently identifiable through canonical structural identity.
+
+Conceptually:
+
+validity_profile_id = SHA256(canonical(validity_profile_subject))
+
+The identity subject excludes the identity field itself.
+
+The purpose of this identity is to bind a result to the exact declared validity question and rules used to evaluate it.
+
+A profile change therefore produces a different profile identity.
+
+SVR does not treat two differently identified profiles as interchangeable merely because they appear similar.
+
+
+11. BASELINE DEPENDENCY STATE
+
+The baseline dependency state records the bounded dependency structure against which the established result was originally resolved.
+
+The current reference baseline is:
+
+Supplier A:
+- price = 120
+- eligible = true
+
+Supplier B:
+- price = 100
+- eligible = true
+
+Supplier C:
+- price = 130
+- eligible = true
+
+At baseline:
+
+- Supplier B is eligible;
+- no eligible supplier has a lower price;
+- structural age = 0;
+- validity state = CURRENT.
+
+
+12. CURRENT DEPENDENCY STATE
+
+The current dependency state is reconstructed from:
+
+baseline dependency state
++
+accepted transition lineage
+
+The current state is not trusted merely because a producer supplies it.
+
+Independent verification reconstructs the state from the declared transition sequence and compares the reconstructed state with the supplied current state.
+
+A mismatch causes verification failure.
+
+
+13. TRANSITION CLASSIFICATION
+
+The current reference model recognizes the following transition classes:
+
+CHRONOLOGICAL_TIME_ONLY
+
+OUTSIDE_DEPENDENCY_CLOSURE
+
+DUPLICATE
+
+RELEVANT_RESULT_PRESERVING_CHANGE
+
+RELEVANT_RESULT_INVALIDATING_CHANGE
+
+MISSING_REQUIRED_CURRENT_STATE
+
+CONFLICTING_CHANGE
+
+DUPLICATE_CONFLICT_EVIDENCE
+
+BLOCKED_BY_CONFLICT
+
+Each classification carries explicit progression semantics.
+
+
+14. CHRONOLOGICAL TIME ONLY
+
+A chronological-only transition represents elapsed time without an accepted structural state transition.
+
+Current treatment:
+
+accepted_structural_transition = false
+
+advances_global_stime = false
+
+advances_structural_age = false
+
+Chronological age may still increase independently.
+
+This demonstrates that elapsed time and structural progression are separate dimensions.
+
+
+15. OUTSIDE DEPENDENCY CLOSURE
+
+A structurally accepted change outside the declared dependency closure may advance global structural time.
+
+Current treatment:
+
+accepted_structural_transition = true
+
+advances_global_stime = true
+
+advances_structural_age = false
+
+The result is then re-evaluated without treating the unrelated change as result aging.
+
+This is the basis for:
+
+global change != result-relevant change
+
+
+16. EXACT DUPLICATE
+
+An exact duplicate does not create new accepted structure.
+
+Current treatment:
+
+accepted_structural_transition = false
+
+advances_global_stime = false
+
+advances_structural_age = false
+
+Repeated duplicate replay therefore cannot age the result.
+
+
+17. RELEVANT RESULT-PRESERVING CHANGE
+
+A relevant accepted dependency change advances structural age.
+
+It does not automatically make the result STALE.
+
+Current treatment:
+
+accepted_structural_transition = true
+
+advances_global_stime = true
+
+advances_structural_age = true
+
+validity after re-evaluation = CURRENT
+
+Reference example:
+
+Supplier B price changes:
+
+100 -> 90
+
+The dependency changed.
+
+Structural age becomes 1.
+
+Supplier B remains the lowest-cost eligible supplier.
+
+Therefore:
+
+validity = CURRENT
+
+
+18. RELEVANT RESULT-INVALIDATING CHANGE
+
+A relevant accepted change may invalidate the established result.
+
+Current treatment:
+
+accepted_structural_transition = true
+
+advances_global_stime = true
+
+advances_structural_age = true
+
+validity after re-evaluation = STALE
+
+Reference example:
+
+Supplier B price changes:
+
+100 -> 150
+
+Supplier A remains eligible at 120.
+
+Therefore the established result no longer satisfies the validity invariant.
+
+The result becomes STALE.
+
+
+19. MISSING REQUIRED CURRENT STATE
+
+A required dependency may become unavailable.
+
+The current bounded model treats this as an accepted result-relevant state transition.
+
+Current treatment:
+
+accepted_structural_transition = true
+
+advances_global_stime = true
+
+advances_structural_age = true
+
+validity after re-evaluation = INCOMPLETE
+
+Reference example:
+
+supplier_C.eligibility -> null
+
+The resolver does not infer Supplier C's eligibility.
+
+It returns INCOMPLETE.
+
+
+20. CONFLICTING CHANGE
+
+Incompatible current evidence is not silently collapsed into one accepted state.
+
+Current treatment:
+
+accepted_structural_transition = false
+
+advances_global_stime = false
+
+advances_structural_age = false
+
+validity after re-evaluation = CONFLICT
+
+Reference example:
+
+accepted supplier_B.price = 100
+
+conflicting supplier_B.price = 80
+
+No forced current dependency state is admitted.
+
+The resolver returns CONFLICT.
+
+
+21. STRUCTURAL AGE
+
+Structural age is the count of accepted result-relevant transitions since establishment.
+
+Conceptually:
+
+structural_age = count(accepted result-relevant transitions since baseline)
+
+Structural age is not:
+
+- elapsed seconds;
+- elapsed days;
+- global structural time;
+- a validity result;
+- a trust score;
+- a confidence score.
+
+Structural age can increase while validity remains CURRENT.
+
+
+22. VALIDITY RESULT STATES
+
+The current bounded model declares five result states:
+
+CURRENT
+
+The established result still satisfies the declared validity invariant against the current admissible dependency state.
+
+STALE
+
+The established result no longer satisfies the declared validity invariant.
+
+INCOMPLETE
+
+At least one required current dependency is unavailable.
+
+CONFLICT
+
+Incompatible evidence prevents one admissible current dependency state from being forced.
+
+UNSUPPORTED
+
+The requested evaluation is outside the bounded profile or supported model.
+
+
+23. RESOLUTION PRECEDENCE
+
+The current reference resolver applies the following order:
+
+1. detect unresolved conflict;
+2. detect missing required dependency state;
+3. evaluate the declared validity invariant.
+
+This produces:
+
+conflict -> CONFLICT
+
+else missing required dependency -> INCOMPLETE
+
+else invariant holds -> CURRENT
+
+else -> STALE
+
+UNSUPPORTED is reserved for requests outside the supported profile or implementation boundary.
+
+
+24. WITNESSES
+
+A validity result should carry a bounded witness.
+
+CURRENT witness
+
+Explains why the established result still satisfies the invariant.
+
+STALE witness
+
+Identifies the structure that now defeats the established result.
+
+CONFLICT witness
+
+Identifies the unresolved dependency carrying incompatible evidence and records refusal to force one current result.
+
+INCOMPLETE witness
+
+Identifies the missing required current dependency or dependencies.
+
+
+25. RESULT-PRESERVING CHANGE WITNESS
+
+One of the central SVR cases is:
+
+structural_age > 0
+and
+validity_state = CURRENT
+
+The witness records that relevant change occurred but the established result survived re-evaluation.
+
+This is structurally different from:
+
+structural_age = 0
+and
+validity_state = CURRENT
+
+The first means the result survived accepted relevant change.
+
+The second means no accepted result-relevant change has yet aged the result.
+
+
+26. STALENESS WITNESS
+
+A STALE result should not merely say that the result is old.
+
+It should identify why the declared invariant no longer holds.
+
+In the reference supplier case, the witness identifies:
+
+- the currently lower-cost eligible supplier;
+- that supplier's price;
+- Supplier B's current price.
+
+This makes staleness structurally inspectable.
+
+
+27. CONFLICT BOUNDARY
+
+Conflict is treated as a first-class validity state.
+
+The current reference implementation does not:
+
+- advance global structural time for unadmitted conflict evidence;
+- advance structural age;
+- overwrite the accepted current dependency state;
+- silently choose one conflicting value.
+
+Later mutations are blocked while unresolved conflict remains active in the bounded reference flow.
+
+
+28. IDENTITY SEPARATION
+
+SVR separates important identities rather than collapsing all structure into one hash.
+
+The current architecture distinguishes conceptually:
+
+- claim identity;
+- validity profile identity;
+- baseline dependency state identity;
+- current dependency state identity;
+- accepted change-set identity;
+- validity result identity;
+- validity receipt identity;
+- verification bundle identity;
+- source subject identity for bridge use;
+- bridge receipt identity;
+- bridge result identity.
+
+This separation allows unrelated structure to affect one identity without necessarily affecting another.
+
+
+29. VALIDITY RESULT IDENTITY
+
+The validity result identity binds:
+
+- claim identity;
+- validity profile identity;
+- baseline dependency state identity;
+- current dependency state identity;
+- structural age;
+- validity state;
+- witness.
+
+Conceptually:
+
+validity_result_id = SHA256(canonical(validity_result_subject))
+
+A chronological-only change can alter the receipt while leaving the validity result identity unchanged.
+
+An unrelated accepted change can advance global structural time while preserving:
+
+- current dependency state identity;
+- structural age;
+- validity result identity.
+
+
+30. VALIDITY RECEIPT
+
+The current receipt profile is:
+
+SVR-RECEIPT-1-D01
+
+A receipt records the bounded evaluation result and supporting identities.
+
+The current reference receipt includes:
+
+- schema;
+- version;
+- core profile;
+- claim;
+- claim identity;
+- validity profile identity;
+- baseline dependency state identity;
+- current dependency state identity;
+- structural age;
+- validity state;
+- witness;
+- validity result identity;
+- baseline global STIME;
+- current global STIME;
+- chronological age in minutes;
+- accepted global transition count;
+- accepted result-relevant transition count;
+- unrelated accepted changes ignored for structural age;
+- duplicate count;
+- conflict structure where present;
+- accepted change-set identity;
+- validity receipt identity.
+
+
+31. VERIFICATION BUNDLE
+
+The current verification bundle profile is:
+
+SVR-BUNDLE-1-D01
+
+A verification bundle carries sufficient bounded material for independent reconstruction.
+
+It includes:
+
+- claim;
+- validity profile;
+- baseline dependency state;
+- current dependency state;
+- transition lineage;
+- receipt;
+- bundle identity;
+- declared limitations.
+
+The verifier reconstructs the result rather than trusting the receipt as an assertion.
+
+
+32. INDEPENDENT RECONSTRUCTION
+
+Independent verification checks:
+
+- canonical profile identity;
+- claim identity;
+- baseline dependency identity;
+- transition sequence semantics;
+- global structural progression;
+- structural age;
+- current dependency state reconstruction;
+- conflict reconstruction;
+- validity-state reconstruction;
+- witness reconstruction;
+- accepted change-set identity;
+- validity result identity;
+- receipt identity;
+- verification bundle identity.
+
+A supplied result therefore passes only when the independently reconstructed structure agrees with the declared bundle.
+
+
+33. REFERENCE EXAMPLES
+
+The current reference example set contains five cases.
+
+Example 1
+
+Baseline CURRENT
+
+structural age = 0
+
+Example 2
+
+Relevant result-preserving change
+
+structural age = 1
+
+validity = CURRENT
+
+Example 3
+
+Relevant result-invalidating change
+
+structural age = 1
+
+validity = STALE
+
+Example 4
+
+Conflicting evidence
+
+structural age = 0
+
+validity = CONFLICT
+
+Example 5
+
+Missing required dependency
+
+structural age = 1
+
+validity = INCOMPLETE
+
+These cases are shared across the verifier paths.
+
+
+34. CONFORMANCE CORPUS
+
+The current conformance corpus profile is:
+
+SVR-CORPUS-1-D01
+
+The corpus contains:
+
+5 conforming vectors
+
+12 hostile vectors
+
+17 total vectors
+
+The hostile corpus covers:
+
+- claim tampering;
+- profile-rule tampering;
+- baseline-state tampering;
+- current-state tampering;
+- structural-age mismatch;
+- incorrect validity state;
+- receipt identity tampering;
+- bundle identity tampering;
+- transition-classification contradiction;
+- duplicate progression;
+- forced conflict progression;
+- forcing incomplete structure to CURRENT.
+
+The expected corpus boundary is:
+
+conforming -> PASS
+
+hostile -> FAIL
+
+unexpected hostile acceptance -> 0
+
+
+35. PYTHON VERIFIER
+
+The independent Python verifier is:
+
+Structural_Validity_Receipt_Verifier_v0_3_0.py
+
+It uses only the Python standard library.
+
+Supported paths include:
+
+- self-test;
+- one-bundle verification;
+- examples-directory verification;
+- corpus verification;
+- machine-readable JSON output.
+
+The current result profile is:
+
+SVR-VERIFICATION-RESULT-1-D01
+
+
+36. STANDALONE BROWSER VERIFIER
+
+The standalone browser verifier is:
+
+Structural_Validity_Receipt_Standalone_Verifier_v0_3_0.html
+
+It supports:
+
+- local verification-bundle loading;
+- drag-and-drop bundle loading;
+- deterministic reconstruction;
+- detailed per-check results;
+- machine-readable result download;
+- verifier self-test;
+- local corpus-folder verification;
+- corpus manifest verification;
+- corpus vector file integrity checks;
+- expected-outcome comparison;
+- unexpected-acceptance detection.
+
+It provides a verifier path independent of the browser reference demonstration.
+
+
+37. BRIDGE MODEL
+
+The bridge implementation is:
+
+Structural_Validity_Receipt_Bridge_v0_3_0.py
+
+The bridge supports bounded one-sided adoption.
+
+It preserves source origin as one of:
+
+NATIVE
+
+DERIVED
+
+WRAPPED
+
+The bridge explicitly declares:
+
+semantic_equivalence = NOT_ASSUMED
+
+The bridge does not silently claim that a wrapped or derived source has semantics identical to a native SVR structure.
+
+
+38. BRIDGE OUTPUT
+
+The bridge produces:
+
+- an SVR verification bundle;
+- a bridge receipt;
+- source subject identity;
+- generated bundle identity;
+- generated validity receipt identity;
+- bridge receipt identity;
+- bridge result identity.
+
+The generated bundle can be passed to the independent verifier.
+
+Bridge construction itself does not replace verification.
+
+
+39. BRIDGE REFUSAL BOUNDARY
+
+The current bridge refuses inputs that violate its bounded profile.
+
+Examples include:
+
+- unsupported origin class;
+- semantic equivalence escalation;
+- unsupported claim;
+- malformed baseline dependency state;
+- contradictory transition semantics;
+- duplicate transition identifiers;
+- impossible progression fields;
+- relevant dependency outside the declared closure;
+- accepted mutation while conflict remains unresolved.
+
+
+40. AUTHORITY SEPARATION
+
+SVR separates structural validity from other forms of authority.
+
+Structural validity is not:
+
+- factual truth;
+- authenticity;
+- approval;
+- legal validity;
+- safety certification;
+- execution authority.
+
+The current reference profile declares:
+
+execution_authority = NONE
+
+A CURRENT result means only:
+
+The established result still satisfies the declared validity invariant against the current admissible dependency state under the identified profile and bounded context.
+
+
+41. CHRONOLOGICAL CONTEXT
+
+SVR does not claim that chronological time is irrelevant.
+
+A domain may independently define:
+
+- expiry;
+- freshness windows;
+- legal deadlines;
+- safety recertification periods;
+- maximum age requirements.
+
+Such rules should be declared explicitly.
+
+SVR prevents chronological age from being silently substituted for structural validity where the two answer different questions.
+
+
+42. ONE-SIDED ADOPTION
+
+SVR can be adopted without requiring every upstream producer to become SVR-native.
+
+A source system may provide enough bounded structure for a bridge to construct:
+
+- declared claim;
+- baseline dependency state;
+- transition lineage;
+- evaluation context;
+- source provenance.
+
+The bridge can then produce an SVR-compatible verification bundle while preserving source origin.
+
+This allows incremental adoption without pretending that legacy source semantics have been transformed automatically.
+
+
+43. EVIDENCE LAYER
+
+The evidence folder records:
+
+- current verification outcomes;
+- verification profiles;
+- assurance boundaries;
+- current implementation checks.
+
+Exact-byte integrity for the frozen technical surface is kept separate from verification evidence.
+
+The root SHA256SUMS.txt records exact-byte integrity for the declared folder-based checksum scope. Root-level documentation and the docs/ folder remain outside that exact-byte checksum scope.
+
+This avoids maintaining multiple overlapping hash inventories while preserving a clearly defined frozen technical boundary.
+
+
+44. REFERENCE DEMONSTRATION
+
+The browser reference demonstration presents the supplier-selection case interactively.
+
+The active working area exposes:
+
+Advance Chronological Time
+
+Apply Unrelated Change
+
+Replay Exact Duplicate
+
+Lower Supplier B Price to 90
+
+Raise Supplier B Price to 150
+
+Introduce Conflicting Price Evidence
+
+Remove Required Eligibility State
+
+Reset Demonstration
+
+The demonstration separately displays:
+
+- chronological age;
+- global STIME;
+- structural age;
+- current validity;
+- dependency closure;
+- structural change ledger;
+- receipt fields;
+- current witness.
+
+
+45. CORE DEMONSTRATION RELATIONSHIPS
+
+The demonstration is designed to make the following relationships visible:
+
+chronological time advances
+while
+global STIME remains unchanged
+and
+structural age remains unchanged
+
+unrelated accepted structure changes
+while
+global STIME advances
+and
+structural age remains unchanged
+
+relevant accepted structure changes
+while
+structural age advances
+and
+validity may remain CURRENT
+
+relevant accepted structure changes
+while
+structural age advances
+and
+validity may become STALE
+
+conflicting evidence appears
+while
+the system refuses to force one current state
+
+required dependency disappears
+while
+the result becomes INCOMPLETE
+
+
+46. CURRENT IMPLEMENTATION PROFILES
+
+The current v0.3.0 implementation uses:
+
+Core:
+SVR-CORE-1-D01
+
+Validity profile:
+SVR-PROFILE-1-D01
+
+Audit:
+SVR-AUDIT-1-D02
+
+Receipt:
+SVR-RECEIPT-1-D01
+
+Verification bundle:
+SVR-BUNDLE-1-D01
+
+Verification result:
+SVR-VERIFICATION-RESULT-1-D01
+
+Corpus:
+SVR-CORPUS-1-D01
+
+Bridge:
+SVR-BRIDGE-1-D01
+
+
+47. CURRENT VERIFIED REFERENCE SURFACES
+
+The current reference browser demonstration has completed:
+
+156/156 PASS
+
+The current independent Python verifier has completed its repository self-test with:
+
+22/22 PASS
+
+The current Python corpus verification has completed:
+
+100/100 PASS
+
+with:
+
+5/5 conforming PASS
+
+12/12 hostile FAIL as expected
+
+unexpected acceptance = 0
+
+The standalone browser verifier has completed:
+
+14/14 self-test PASS
+
+A loaded result-preserving reference bundle has completed:
+
+76/76 PASS
+
+with:
+
+validity = CURRENT
+
+structural age = 1
+
+The standalone browser corpus path has completed:
+
+100/100 PASS
+
+The bridge self-test has completed:
+
+28/28 PASS
+
+A bridge-generated bundle has also passed the independent verifier path in implementation validation.
+
+Third-party verification is not claimed.
+
+
+48. ASSURANCE BOUNDARY
+
+The current verification results establish only that the reference implementations behaved consistently with their declared bounded checks during the recorded executions.
+
+They do not establish:
+
+- universal correctness for every possible domain;
+- completeness of every future validity profile;
+- factual truth of source data;
+- authenticity of source evidence;
+- legal effect;
+- regulatory approval;
+- safety certification;
+- execution authority;
+- third-party certification.
+
+
+49. DEVELOPMENT DIRECTION
+
+The v0.3.0 reference system establishes the first bounded structural validity model.
+
+Future development may expand:
+
+- additional validity profiles;
+- broader dependency models;
+- richer transition types;
+- profile versioning;
+- profile portability;
+- additional bridge mappings;
+- more hostile corpus vectors;
+- independent implementations;
+- larger bounded domains;
+- selective dependency disclosure;
+- interoperable sidecar use;
+- explicit chronological-rule composition.
+
+Any expansion should preserve the central distinction:
+
+structural age is not structural validity
+
+and:
+
+relevant change does not automatically imply invalidation.
+
+
+50. POSITIONING
+
+SVR is best understood as a bounded structural validity layer.
+
+Its differentiated combination is:
+
+accepted structural progression
++
+result-specific declared dependency closure
++
+structural age
++
+result-survival re-evaluation
++
+explicit conflict and incomplete states
++
+receipts and witnesses
++
+portable independent verification
+
+SVR does not replace clocks, logical ordering systems, event logs, version identifiers, caches, or authorization systems.
+
+It addresses a different question:
+
+Given an established result and its declared result-affecting dependencies, how much relevant accepted structure has changed, and does the established result still survive that change?
+
+
+51. CLAIM BOUNDARY
+
+The strongest current claim is:
+
+SVR demonstrates a bounded reference architecture in which chronological age, global accepted structural progression, claim-specific structural age, and claim-specific structural validity are represented and verified as distinct concepts.
+
+The current reference implementation further demonstrates that:
+
+- elapsed time can increase without structural age;
+- global accepted structure can change without structural age;
+- structural age can increase while validity remains CURRENT;
+- relevant accepted change can make a result STALE;
+- conflicting evidence can produce CONFLICT without forcing progression;
+- missing required dependency state can produce INCOMPLETE;
+- independent verifier paths can reconstruct and reject inconsistent bundles;
+- a hostile corpus can exercise declared verification boundaries;
+- bridge adoption can preserve source origin without assuming semantic equivalence.
+
+
+52. FINAL PRINCIPLE
+
+Time passing and structure changing are not the same thing.
+
+Structure changing and result invalidation are not the same thing.
+
+SVR therefore resolves both:
+
+how much relevant accepted change occurred
+
+and
+
+whether the established result survived it.
