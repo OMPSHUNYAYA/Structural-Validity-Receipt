@@ -15,6 +15,10 @@
 ![Deterministic](https://img.shields.io/badge/Core%20Model-Deterministic-purple)
 ![Shunyaya](https://img.shields.io/badge/Part%20of-Shunyaya%20Framework-gold)
 
+[![Structural Validity Receipt Verify](https://github.com/OMPSHUNYAYA/Structural-Validity-Receipt/actions/workflows/svr-verify.yml/badge.svg?branch=main)](https://github.com/OMPSHUNYAYA/Structural-Validity-Receipt/actions/workflows/svr-verify.yml)
+
+🌐 **[Open Live Demo](https://ompshunyaya.github.io/Structural-Validity-Receipt/demo/Structural_Validity_Receipt_Reference_Demo_v0_3_0.html)**
+
 ---
 
 # **A result should not become stale merely because time passed.**
